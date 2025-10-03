@@ -1,0 +1,4505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的城堡 - 1v1策略游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+
+        .player-info {
+            flex: 1;
+            padding: 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .player-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .player-1 {
+            border-image: linear-gradient(135deg, #3498db, #2980b9) 1;
+            border-left: 4px solid #3498db;
+        }
+
+        .player-2 {
+            border-image: linear-gradient(135deg, #e74c3c, #c0392b) 1;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .player-info h3 {
+            margin-bottom: 10px;
+        }
+
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .resource {
+            background: white;
+            padding: 5px;
+            border-radius: 4px;
+            text-align: center;
+            position: relative;
+        }
+
+        .resource-change {
+            font-size: 10px;
+            margin-top: 2px;
+            display: block;
+        }
+
+        .resource-produce {
+            color: #27ae60;
+        }
+
+        .resource-consume {
+            color: #e74c3c;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .controls button {
+            padding: 12px 28px;
+            margin: 0 8px;
+            font-size: 15px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            letter-spacing: 0.5px;
+        }
+
+        .controls select {
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .controls select:hover {
+            border-color: #667eea;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(149, 165, 166, 0.3);
+        }
+
+        .turn-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 15px;
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .current-player-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: 700;
+            border-radius: 15px;
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .current-player-indicator.player-1-turn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: 3px solid #2c3e50;
+        }
+
+        .current-player-indicator.player-2-turn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: 3px solid #2c3e50;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .game-container {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .action-panel {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(0,0,0,0.1);
+            width: 320px;
+            transition: all 0.3s;
+        }
+
+        .action-panel.inactive {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .action-panel.player-1-panel {
+            border: 3px solid #3498db;
+        }
+
+        .action-panel.player-2-panel {
+            border: 3px solid #e74c3c;
+        }
+
+        .action-panel.active {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            transform: scale(1.02);
+        }
+
+        .action-panel h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .building-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .building-btn {
+            padding: 10px 6px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .building-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .building-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .building-btn.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .building-btn .icon {
+            font-size: 18px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .building-btn .cost {
+            font-size: 9px;
+            color: #666;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        .building-btn.selected .cost {
+            color: #fff;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-train {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-train:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-end-turn {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-end-turn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .cell.clickable {
+            cursor: pointer;
+        }
+
+        .cell.clickable:hover {
+            box-shadow: inset 0 0 10px rgba(255,255,0,0.5);
+            border: 2px solid yellow;
+        }
+
+        .cell.valid-placement {
+            background-color: rgba(46, 204, 113, 0.3) !important;
+            box-shadow: inset 0 0 8px rgba(46, 204, 113, 0.6);
+        }
+
+        .hint-text {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 193, 7, 0.2);
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .cell.has-soldier {
+            cursor: pointer;
+        }
+
+        .cell.selected-soldier {
+            box-shadow: inset 0 0 15px rgba(255, 215, 0, 0.9);
+            border: 2px solid gold !important;
+        }
+
+        .cell.move-target {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .cell.move-target::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            z-index: 10;
+        }
+
+        .cell.move-target.dir-up::before {
+            content: '⬆️';
+        }
+
+        .cell.move-target.dir-down::before {
+            content: '⬇️';
+        }
+
+        .cell.move-target.dir-left::before {
+            content: '⬅️';
+        }
+
+        .cell.move-target.dir-right::before {
+            content: '➡️';
+        }
+
+        .cell.move-target:hover {
+            background-color: rgba(52, 152, 219, 0.4) !important;
+            box-shadow: inset 0 0 10px rgba(52, 152, 219, 0.8);
+        }
+
+        .cell.can-demolish {
+            cursor: pointer;
+        }
+
+        .cell.can-demolish:hover {
+            box-shadow: inset 0 0 10px rgba(231, 76, 60, 0.7);
+            border: 2px solid #e74c3c !important;
+        }
+
+        .btn-demolish {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-demolish:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-demolish.active {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.6);
+        }
+
+        .game-board {
+            display: inline-block;
+            border: 3px solid #333;
+            background: #2c3e50;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .board-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .board-row {
+            display: flex;
+            height: 20px;
+        }
+
+        .cell {
+            width: 20px;
+            height: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            background: #8B7355;
+            transition: all 0.2s;
+        }
+
+        .cell:hover {
+            box-shadow: inset 0 0 5px rgba(255,255,255,0.5);
+        }
+
+        /* 地形 */
+        .terrain-forest {
+            background: #228B22;
+        }
+
+        .terrain-river {
+            background: #4682B4;
+        }
+
+        .terrain-midline {
+            border-bottom: 2px dashed #fff;
+        }
+
+        /* 建筑 - 玩家1 (蓝色) */
+        .building-p1 {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border: 1px solid #2c3e50;
+        }
+
+        /* 建筑 - 玩家2 (红色) */
+        .building-p2 {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border: 1px solid #2c3e50;
+        }
+
+        /* 士兵 */
+        .soldiers {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        .building-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.8));
+            z-index: 5;
+        }
+
+        .hp-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: #2ecc71;
+            transition: width 0.3s;
+        }
+
+        .log-container {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 13px;
+            border: 2px solid rgba(0,0,0,0.05);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .log-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .log-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+
+        .log-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .log-entry {
+            padding: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: background 0.2s;
+        }
+
+        .log-entry:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            border: 2px solid rgba(0,0,0,0.05);
+        }
+
+        .legend h4 {
+            margin-bottom: 10px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid #333;
+        }
+
+        .winner-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px 60px;
+            border-radius: 15px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            z-index: 1000;
+            text-align: center;
+            display: none;
+        }
+
+        .winner-banner.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .winner-banner h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        /* AI Controls Styling */
+        .ai-controls {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 3px solid rgba(155, 89, 182, 0.3);
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
+        }
+
+        .ai-controls h3 {
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .ai-settings {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .ai-mode-group, .ai-difficulty-group {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .ai-mode-group label, .ai-difficulty-group label {
+            color: white;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .ai-mode-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .ai-mode-options label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .ai-mode-options input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .ai-difficulty-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ai-difficulty-group select:hover {
+            border-color: #fff;
+        }
+
+        .ai-thinking-indicator {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            animation: thinking-pulse 1.5s infinite;
+        }
+
+        .ai-thinking-indicator.active {
+            display: block;
+        }
+
+        @keyframes thinking-pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.02);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏰 我的城堡 - 1v1策略游戏</h1>
+
+        <div class="turn-info">
+            回合: <span id="turnCounter">0</span> | 状态: <span id="gameStatus">准备开始</span>
+        </div>
+
+        <div class="current-player-indicator player-1-turn" id="currentPlayerIndicator">
+            🔵 玩家1的回合
+        </div>
+
+        <div class="game-info">
+            <div class="player-info player-1">
+                <h3>🔵 玩家1 (蓝方)</h3>
+                <div class="resources" id="p1-resources"></div>
+            </div>
+            <div class="player-info player-2">
+                <h3>🔴 玩家2 (红方)</h3>
+                <div class="resources" id="p2-resources"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="game.start()">开始游戏</button>
+            <button class="btn-secondary" onclick="game.reset()">重置</button>
+            <button class="btn-secondary" id="voiceToggle" onclick="voiceManager.toggle()">🔊 语音开</button>
+            <button class="btn-secondary btn-muted" id="musicToggle" onclick="audioManager.toggle()">🎵 音乐关</button>
+        </div>
+
+        <!-- AI Controls -->
+        <div class="ai-controls">
+            <h3>🤖 AI 设置 (玩家2)</h3>
+            <div class="ai-settings">
+                <div class="ai-mode-group">
+                    <label>对战模式:</label>
+                    <div class="ai-mode-options">
+                        <label>
+                            <input type="radio" name="aiMode" value="human" checked onchange="game.setAIMode(this.value)">
+                            人类玩家
+                        </label>
+                        <label>
+                            <input type="radio" name="aiMode" value="ai" onchange="game.setAIMode(this.value)">
+                            AI 玩家
+                        </label>
+                    </div>
+                </div>
+                <div class="ai-difficulty-group">
+                    <label>AI 难度:</label>
+                    <select id="aiDifficulty" onchange="game.setAIDifficulty(this.value)">
+                        <option value="easy">简单 - 随机行动</option>
+                        <option value="medium" selected>中等 - 启发式决策</option>
+                        <option value="hard">困难 - 高级评估</option>
+                        <option value="expert">专家 - 深度搜索</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- AI 引擎选择 -->
+            <div class="ai-settings" style="margin-top: 15px;">
+                <div class="ai-engine-group" style="flex: 1; min-width: 100%;">
+                    <label style="color: #f39c12; font-weight: bold;">🧠 AI 引擎:</label>
+                    <select id="aiEngine" onchange="game.setAIEngine(this.value)" style="background: rgba(243, 156, 18, 0.2); border-color: #f39c12;">
+                        <option value="traditional">传统AI - 规则算法</option>
+                        <option value="llm">🚀 大模型AI - DeepSeek R1 1.5B (本地Ollama)</option>
+                    </select>
+                    <div id="ollamaStatus" style="margin-top: 8px; font-size: 12px; color: #95a5a6;">
+                        <span id="ollamaStatusText">未检测</span>
+                        <button onclick="game.testOllama()" style="margin-left: 10px; padding: 2px 8px; font-size: 11px; background: #3498db; color: white; border: none; border-radius: 3px; cursor: pointer;">测试连接</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Thinking Indicator -->
+        <div class="ai-thinking-indicator" id="aiThinkingIndicator">
+            🤖 AI 思考中...
+        </div>
+
+        <div class="game-container" id="gameContainer" style="display: none;">
+            <!-- 玩家1操作面板（左侧） -->
+            <div class="action-panel player-1-panel" id="actionPanelP1">
+                <h4>🔵 玩家1操作面板</h4>
+
+                <div class="building-grid" id="buildingGridP1">
+                    <!-- 建筑按钮将通过JS动态生成 -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action btn-train" onclick="game.trainSoldier()">⚔️ 训练士兵</button>
+                    <button class="btn-action btn-demolish" id="demolishBtnP1" onclick="game.toggleDemolishMode()">🔨 拆除建筑</button>
+                    <button class="btn-action btn-secondary" onclick="game.cancelAllSelections()" style="background: linear-gradient(135deg, #95a5a6, #7f8c8d);">❌ 取消操作</button>
+                    <button class="btn-action btn-end-turn" onclick="game.endTurn()">✅ 结束回合</button>
+                </div>
+
+                <div class="hint-text" id="hintTextP1">选择建筑，点击地图放置</div>
+            </div>
+
+            <!-- 游戏棋盘（中间） -->
+            <div class="board-container">
+                <div class="game-board" id="gameBoard"></div>
+            </div>
+
+            <!-- 玩家2操作面板（右侧） -->
+            <div class="action-panel player-2-panel" id="actionPanelP2">
+                <h4>🔴 玩家2操作面板</h4>
+
+                <div class="building-grid" id="buildingGridP2">
+                    <!-- 建筑按钮将通过JS动态生成 -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action btn-train" onclick="game.trainSoldier()">⚔️ 训练士兵</button>
+                    <button class="btn-action btn-demolish" id="demolishBtnP2" onclick="game.toggleDemolishMode()">🔨 拆除建筑</button>
+                    <button class="btn-action btn-secondary" onclick="game.cancelAllSelections()" style="background: linear-gradient(135deg, #95a5a6, #7f8c8d);">❌ 取消操作</button>
+                    <button class="btn-action btn-end-turn" onclick="game.endTurn()">✅ 结束回合</button>
+                </div>
+
+                <div class="hint-text" id="hintTextP2">选择建筑，点击地图放置</div>
+            </div>
+        </div>
+
+        <div class="log-container" id="gameLog"></div>
+
+        <div class="legend">
+            <h4>📖 图例说明</h4>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #228B22;"></div>
+                    <span>森林</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #4682B4;"></div>
+                    <span>河流</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: linear-gradient(135deg, #3498db, #2980b9);"></div>
+                    <span>蓝方建筑</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                    <span>红方建筑</span>
+                </div>
+            </div>
+            <p style="margin-top: 10px;"><strong>建筑图标:</strong> 🏰基地 💰金矿 🌾麦田 ⛏️铁矿 🔥冶铁厂 🪓伐木场 ⚔️兵营 🧱城墙 🚪城门 ✨魔法阵 💚回血核心 💣加农炮</p>
+            <p><strong>士兵:</strong> 格子中的数字表示士兵数量（最多5个），🔵蓝色数字=玩家1，🔴红色数字=玩家2</p>
+        </div>
+    </div>
+
+    <div class="winner-banner" id="winnerBanner">
+        <h2 id="winnerText"></h2>
+        <button class="btn-primary" onclick="game.reset(); document.getElementById('winnerBanner').classList.remove('show');">再来一局</button>
+    </div>
+
+    <script>
+        // 语音播报管理器
+        class VoiceManager {
+            constructor() {
+                this.enabled = true;
+                this.synth = window.speechSynthesis;
+                this.voice = null;
+                this.speaking = false;
+                this.queue = [];
+                this.rate = 1.2; // 语速
+                this.pitch = 1.0; // 音调
+                this.volume = 0.8; // 音量
+
+                // 初始化中文语音
+                this.initVoice();
+            }
+
+            initVoice() {
+                // 等待语音列表加载
+                if (this.synth.getVoices().length === 0) {
+                    this.synth.onvoiceschanged = () => {
+                        this.selectChineseVoice();
+                    };
+                } else {
+                    this.selectChineseVoice();
+                }
+            }
+
+            selectChineseVoice() {
+                const voices = this.synth.getVoices();
+                // 优先选择中文语音
+                this.voice = voices.find(v => v.lang.includes('zh')) || voices[0];
+            }
+
+            speak(text, priority = false) {
+                if (!this.enabled) return;
+
+                // 如果是高优先级，清空队列
+                if (priority) {
+                    this.synth.cancel();
+                    this.queue = [];
+                }
+
+                // 添加到队列
+                this.queue.push(text);
+
+                // 如果当前没有播报，开始播报
+                if (!this.speaking) {
+                    this.processQueue();
+                }
+            }
+
+            processQueue() {
+                if (this.queue.length === 0) {
+                    this.speaking = false;
+                    return;
+                }
+
+                this.speaking = true;
+                const text = this.queue.shift();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.voice = this.voice;
+                utterance.rate = this.rate;
+                utterance.pitch = this.pitch;
+                utterance.volume = this.volume;
+                utterance.lang = 'zh-CN';
+
+                utterance.onend = () => {
+                    // 继续处理队列
+                    setTimeout(() => this.processQueue(), 100);
+                };
+
+                utterance.onerror = (e) => {
+                    console.error('语音播报错误:', e);
+                    this.processQueue();
+                };
+
+                this.synth.speak(utterance);
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const btn = document.getElementById('voiceToggle');
+
+                if (this.enabled) {
+                    btn.textContent = '🔊 语音开';
+                    btn.classList.remove('btn-muted');
+                    this.speak('语音播报已开启');
+                } else {
+                    btn.textContent = '🔇 语音关';
+                    btn.classList.add('btn-muted');
+                    this.synth.cancel();
+                    this.queue = [];
+                    this.speaking = false;
+                }
+            }
+
+            stop() {
+                this.synth.cancel();
+                this.queue = [];
+                this.speaking = false;
+            }
+
+            // 快捷播报方法
+            announceRound(round) {
+                this.speak(`第${round}回合`, true);
+            }
+
+            announceBuild(player, building) {
+                this.speak(`玩家${player}建造${building}`);
+            }
+
+            announceTrain(player, count) {
+                this.speak(`玩家${player}训练${count}个士兵`);
+            }
+
+            announceBattle(location, p1Loss, p2Loss) {
+                this.speak(`${location}发生战斗，双方激烈交火`);
+            }
+
+            announceDestroy(building) {
+                this.speak(`${building}被摧毁`);
+            }
+
+            announceWin(player) {
+                this.speak(`游戏结束！${player}获得胜利！`, true);
+            }
+
+            announceStrategy(player, strategy) {
+                this.speak(`玩家${player}${strategy}`);
+            }
+        }
+
+        // 创建全局语音管理器实例
+        const voiceManager = new VoiceManager();
+
+        // 背景音乐管理器
+        class AudioManager {
+            constructor() {
+                this.enabled = false;
+                this.audioContext = null;
+                this.masterGain = null;
+                this.interval = null;
+                this.bpm = 120; // 每分钟节拍数
+                this.volume = 0.3;
+            }
+
+            init() {
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.masterGain = this.audioContext.createGain();
+                    this.masterGain.connect(this.audioContext.destination);
+                    this.masterGain.gain.value = this.volume;
+                }
+            }
+
+            playBeat(frequency, duration, type = 'sine') {
+                if (!this.enabled || !this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.masterGain);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = type;
+
+                gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration);
+            }
+
+            startBackgroundMusic() {
+                if (!this.enabled) return;
+
+                this.init();
+
+                const beatInterval = (60 / this.bpm) * 1000; // 毫秒
+                let beatCount = 0;
+
+                this.interval = setInterval(() => {
+                    beatCount++;
+
+                    // 基础鼓点（每拍）
+                    if (beatCount % 4 === 1) {
+                        this.playBeat(80, 0.1, 'sine'); // 低音鼓
+                    }
+
+                    // 军鼓（第2和第4拍）
+                    if (beatCount % 4 === 2 || beatCount % 4 === 0) {
+                        this.playBeat(200, 0.05, 'triangle');
+                    }
+
+                    // hi-hat（每拍）
+                    this.playBeat(800, 0.03, 'square');
+
+                }, beatInterval);
+            }
+
+            stopBackgroundMusic() {
+                if (this.interval) {
+                    clearInterval(this.interval);
+                    this.interval = null;
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const btn = document.getElementById('musicToggle');
+
+                if (this.enabled) {
+                    btn.textContent = '🎵 音乐开';
+                    btn.classList.remove('btn-muted');
+                    this.startBackgroundMusic();
+                } else {
+                    btn.textContent = '🎵 音乐关';
+                    btn.classList.add('btn-muted');
+                    this.stopBackgroundMusic();
+                }
+            }
+
+            setVolume(vol) {
+                this.volume = vol;
+                if (this.masterGain) {
+                    this.masterGain.gain.value = vol;
+                }
+            }
+        }
+
+        // 创建全局音乐管理器实例
+        const audioManager = new AudioManager();
+
+        // 游戏配置
+        const CONFIG = {
+            ROWS: 32,
+            COLS: 24,
+            MIDLINE: 16,
+        };
+
+        // 建筑定义 - 使用emoji图标
+        const BUILDINGS = {
+            BASE: {
+                name: '基地',
+                icon: '🏰',
+                hp: 5,
+                cost: { gold: 50, wood: 50, iron: 50 },
+                consume: { wheat: 1 },
+                produce: {}
+            },
+            GOLD_MINE: {
+                name: '金矿',
+                icon: '💰',
+                hp: 3,
+                cost: { iron: 15, wood: 10 },
+                consume: { wheat: 3 },
+                produce: { gold: 5 }
+            },
+            WHEAT_FIELD: {
+                name: '麦田',
+                icon: '🌾',
+                hp: 2,
+                cost: { wood: 5 },
+                consume: {},
+                produce: { wheat: 5 }
+            },
+            IRON_MINE: {
+                name: '铁矿',
+                icon: '⛏️',
+                hp: 3,
+                cost: { wood: 10, iron: 5 },
+                consume: { wheat: 5 },
+                produce: { rawIron: 5 }
+            },
+            SMELTER: {
+                name: '冶铁厂',
+                icon: '🔥',
+                hp: 3,
+                cost: { wood: 5, iron: 5 },
+                consume: { wood: 1, rawIron: 1, wheat: 5 },
+                produce: { iron: 1 }
+            },
+            LUMBER_MILL: {
+                name: '伐木场',
+                icon: '🪓',
+                hp: 2,
+                cost: { wood: 5 },
+                consume: { wheat: 2 },
+                produce: { wood: 5 },
+                requireTerrain: 'forest'
+            },
+            BARRACKS: {
+                name: '兵营',
+                icon: '⚔️',
+                hp: 5,
+                cost: { wood: 5, iron: 10 },
+                consume: { wheat: 2 },
+                produce: {},
+                canProduceSoldier: true
+            },
+            WALL: {
+                name: '城墙',
+                icon: '🧱',
+                hp: 10,
+                cost: { wood: 10, iron: 5 },
+                consume: {},
+                produce: {},
+                maxSoldiers: 3
+            },
+            GATE: {
+                name: '城门',
+                icon: '🚪',
+                hp: 7,
+                cost: { wood: 10, iron: 5 },
+                consume: {},
+                produce: {},
+                maxSoldiers: 3
+            },
+            MAGIC_CIRCLE: {
+                name: '魔法阵',
+                icon: '✨',
+                hp: 4,
+                cost: { wood: 15, iron: 15, gold: 20 },
+                consume: { wheat: 3 },
+                produce: {},
+                special: 'buff_range_2'
+            },
+            HEALING_CORE: {
+                name: '回血核心',
+                icon: '💚',
+                hp: 5,
+                cost: { wood: 20, iron: 10, gold: 15 },
+                consume: { wheat: 2, gold: 1 },
+                produce: {},
+                special: 'heal_range_3'
+            },
+            CANNON: {
+                name: '加农炮',
+                icon: '💣',
+                hp: 6,
+                cost: { wood: 25, iron: 30, gold: 20 },
+                consume: { wheat: 3, iron: 1 },
+                produce: {},
+                special: 'attack_range_4'
+            }
+        };
+
+        // 游戏主类
+        class Game {
+            constructor() {
+                this.rows = CONFIG.ROWS;
+                this.cols = CONFIG.COLS;
+                this.map = [];
+                this.turn = 0;
+                this.running = false;
+                this.currentPlayer = 1; // 当前玩家 (1 或 2)
+                this.selectedBuilding = null; // 选中的建筑类型
+                this.selectedSoldier = null; // 选中的士兵位置 {r, c}
+                this.demolishMode = false; // 拆除模式
+                this.players = [
+                    this.createPlayer(1, '蓝方'),
+                    this.createPlayer(2, '红方')
+                ];
+                this.gameStarted = false;
+                // AI settings
+                this.aiMode = 'human'; // 'human' or 'ai'
+                this.aiDifficulty = 'medium'; // 'easy', 'medium', 'hard', 'expert'
+                this.aiStrategy = null; // Will be initialized when AI mode is enabled
+                this.aiEngine = 'traditional'; // 'traditional' or 'llm'
+
+                // 初始化 Ollama 客户端
+                this.ollamaClient = new OllamaClient('http://127.0.0.1:11434', 'deepseek-r1:1.5b');
+            }
+
+            createPlayer(id, name) {
+                return {
+                    id,
+                    name,
+                    resources: {
+                        gold: 0,
+                        wood: 50,
+                        iron: 100,
+                        rawIron: 0,
+                        wheat: 10
+                    },
+                    buildings: [],
+                    soldiers: [],
+                    ai: new AIAgent(id)
+                };
+            }
+
+            initMap() {
+                this.map = [];
+                for (let r = 0; r < this.rows; r++) {
+                    const row = [];
+                    for (let c = 0; c < this.cols; c++) {
+                        row.push({
+                            terrain: 'normal',
+                            building: null,
+                            soldiers: { p1: 0, p2: 0 },
+                            soldiersMoved: { p1: 0, p2: 0 } // 记录已移动的士兵数量
+                        });
+                    }
+                    this.map.push(row);
+                }
+
+                // 添加森林
+                this.addForests();
+                // 添加河流
+                this.addRivers();
+                // 初始化基地
+                this.initBases();
+            }
+
+            addForests() {
+                // 在地图上随机生成一些森林区域（适配32行×24列）
+                const forestAreas = [
+                    { startR: 4, startC: 4, endR: 7, endC: 6 },
+                    { startR: 4, startC: 17, endR: 7, endC: 19 },
+                    { startR: 25, startC: 4, endR: 28, endC: 6 },
+                    { startR: 25, startC: 17, endR: 28, endC: 19 },
+                    { startR: 14, startC: 2, endR: 18, endC: 4 },
+                    { startR: 14, startC: 19, endR: 18, endC: 21 }
+                ];
+
+                forestAreas.forEach(area => {
+                    for (let r = area.startR; r <= area.endR; r++) {
+                        for (let c = area.startC; c <= area.endC; c++) {
+                            if (r < this.rows && c < this.cols) {
+                                this.map[r][c].terrain = 'forest';
+                            }
+                        }
+                    }
+                });
+            }
+
+            addRivers() {
+                // 在地图两侧添加河流（适配32行×24列）
+                for (let r = 8; r < 24; r++) {
+                    this.map[r][0].terrain = 'river';
+                    this.map[r][23].terrain = 'river';
+                }
+            }
+
+            initBases() {
+                // 玩家1的基地在上方（适配32行×24列）
+                const p1BasePos = { r: 3, c: 11 };
+                this.placeBuilding(1, 'BASE', p1BasePos.r, p1BasePos.c, true);
+
+                // 玩家2的基地在下方
+                const p2BasePos = { r: 28, c: 12 };
+                this.placeBuilding(2, 'BASE', p2BasePos.r, p2BasePos.c, true);
+
+                // 初始额外建筑
+                this.placeBuilding(1, 'WHEAT_FIELD', 3, 9, true);
+                this.placeBuilding(1, 'WHEAT_FIELD', 3, 13, true);
+                this.placeBuilding(2, 'WHEAT_FIELD', 28, 10, true);
+                this.placeBuilding(2, 'WHEAT_FIELD', 28, 14, true);
+            }
+
+            placeBuilding(playerId, buildingType, row, col, initial = false) {
+                const cell = this.map[row][col];
+                const buildingDef = BUILDINGS[buildingType];
+
+                if (!initial && cell.building) return false;
+                if (!initial && cell.terrain === 'river') return false;
+                if (buildingDef.requireTerrain && cell.terrain !== buildingDef.requireTerrain) return false;
+
+                const player = this.players[playerId - 1];
+
+                if (!initial) {
+                    // 检查资源
+                    for (let res in buildingDef.cost) {
+                        if ((player.resources[res] || 0) < buildingDef.cost[res]) {
+                            this.log(`玩家${playerId}资源不足，无法建造${buildingDef.name}`);
+                            return false;
+                        }
+                    }
+
+                    // 扣除资源
+                    for (let res in buildingDef.cost) {
+                        player.resources[res] -= buildingDef.cost[res];
+                    }
+                }
+
+                const building = {
+                    type: buildingType,
+                    player: playerId,
+                    hp: buildingDef.hp,
+                    maxHp: buildingDef.hp,
+                    row,
+                    col
+                };
+
+                cell.building = building;
+                player.buildings.push(building);
+
+                if (!initial) {
+                    this.log(`玩家${playerId}在(${row},${col})建造了${buildingDef.name}`);
+                    // 语音播报建造
+                    voiceManager.announceBuild(playerId, buildingDef.name);
+                }
+
+                return true;
+            }
+
+            start() {
+                if (this.gameStarted) return;
+
+                // 重置玩家数据（修复基地数量bug）
+                this.players = [
+                    this.createPlayer(1, '蓝方'),
+                    this.createPlayer(2, '红方')
+                ];
+
+                this.initMap();
+                this.turn = 1;
+                this.currentPlayer = 1;
+                this.gameStarted = true;
+
+                document.getElementById('gameStatus').textContent = '进行中';
+                document.getElementById('turnCounter').textContent = this.turn;
+                document.getElementById('gameContainer').style.display = 'flex';
+
+                this.initBuildingButtons();
+                this.updateCurrentPlayerIndicator();
+                this.updatePanelStates();
+                this.render();
+
+                // 禁用AI设置（游戏开始后不能切换）
+                this.disableAISettings();
+
+                this.log('🎮 游戏开始！双人对战模式');
+                voiceManager.announceRound(this.turn);
+            }
+
+            reset() {
+                this.turn = 0;
+                this.currentPlayer = 1;
+                this.gameStarted = false;
+                this.selectedBuilding = null;
+                this.players = [
+                    this.createPlayer(1, '蓝方'),
+                    this.createPlayer(2, '红方')
+                ];
+                this.initMap();
+                this.render();
+                document.getElementById('gameLog').innerHTML = '';
+                document.getElementById('gameStatus').textContent = '已重置';
+                document.getElementById('gameContainer').style.display = 'none';
+                document.getElementById('turnCounter').textContent = '0';
+                this.updateCurrentPlayerIndicator();
+
+                // 重新启用AI设置
+                this.enableAISettings();
+
+                this.log('游戏已重置');
+            }
+
+            endTurn() {
+                if (!this.gameStarted) return;
+
+                // 结束回合时取消所有选择
+                this.cancelAllSelections();
+
+                this.log(`\n----- 玩家${this.currentPlayer}结束回合 -----`);
+
+                // 执行当前玩家的回合结束逻辑
+                this.processTurn();
+
+                // 重置当前玩家的所有士兵移动状态
+                const soldierKey = this.currentPlayer === 1 ? 'p1' : 'p2';
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        this.map[r][c].soldiersMoved[soldierKey] = 0;
+                    }
+                }
+
+                // 不再自动移动士兵，由玩家手动控制
+
+                // 切换玩家
+                this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+
+                // 如果回到玩家1，增加回合数
+                if (this.currentPlayer === 1) {
+                    this.turn++;
+                    document.getElementById('turnCounter').textContent = this.turn;
+                    this.log(`\n===== 第${this.turn}回合 =====`);
+                    voiceManager.announceRound(this.turn);
+                }
+
+                // 更新当前玩家指示器
+                this.updateCurrentPlayerIndicator();
+
+                // 更新面板状态
+                this.updatePanelStates();
+
+                // 检查胜利条件
+                this.checkWin();
+
+                // 渲染
+                this.render();
+
+                this.log(`>>> 现在是玩家${this.currentPlayer}的回合`);
+
+                // 如果切换到玩家2且是AI模式,自动执行AI回合
+                if (this.currentPlayer === 2 && this.aiMode === 'ai') {
+                    this.executeAITurn();
+                }
+            }
+
+            processTurn() {
+                this.players.forEach(player => {
+                    // 处理每个建筑
+                    player.buildings.forEach(building => {
+                        const def = BUILDINGS[building.type];
+
+                        // 消耗资源
+                        let canConsume = true;
+                        for (let res in def.consume) {
+                            if ((player.resources[res] || 0) < def.consume[res]) {
+                                canConsume = false;
+                                break;
+                            }
+                        }
+
+                        if (canConsume) {
+                            for (let res in def.consume) {
+                                player.resources[res] -= def.consume[res];
+                            }
+
+                            // 生产资源
+                            for (let res in def.produce) {
+                                player.resources[res] = (player.resources[res] || 0) + def.produce[res];
+                            }
+                        } else {
+                            // 资源不足，建筑受损
+                            building.hp = Math.max(0, building.hp - 1);
+                            if (building.hp === 0) {
+                                this.log(`玩家${player.id}的${def.name}因资源不足损毁`);
+                            }
+                        }
+
+                        // 回血核心效果
+                        if (building.type === 'HEALING_CORE' && building.hp > 0) {
+                            this.healNearby(building);
+                        }
+
+                        // 加农炮攻击
+                        if (building.type === 'CANNON' && building.hp > 0 && canConsume) {
+                            this.cannonAttack(building);
+                        }
+                    });
+
+                    // 移除损毁的建筑
+                    player.buildings = player.buildings.filter(b => {
+                        if (b.hp <= 0) {
+                            this.map[b.row][b.col].building = null;
+                            return false;
+                        }
+                        return true;
+                    });
+                });
+            }
+
+            healNearby(building) {
+                const range = 3;
+                for (let dr = -range; dr <= range; dr++) {
+                    for (let dc = -range; dc <= range; dc++) {
+                        const nr = building.row + dr;
+                        const nc = building.col + dc;
+                        if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols) {
+                            const cell = this.map[nr][nc];
+                            if (cell.building && cell.building.player === building.player) {
+                                cell.building.hp = Math.min(cell.building.maxHp, cell.building.hp + 1);
+                            }
+                        }
+                    }
+                }
+            }
+
+            cannonAttack(building) {
+                const range = 4;
+                const enemyPlayer = building.player === 1 ? 2 : 1;
+
+                // 寻找范围内的敌方目标
+                for (let dr = -range; dr <= range; dr++) {
+                    for (let dc = -range; dc <= range; dc++) {
+                        const nr = building.row + dr;
+                        const nc = building.col + dc;
+                        if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols) {
+                            const cell = this.map[nr][nc];
+
+                            // 攻击敌方建筑
+                            if (cell.building && cell.building.player === enemyPlayer) {
+                                cell.building.hp = Math.max(0, cell.building.hp - 1);
+                                this.log(`玩家${building.player}的加农炮攻击了敌方${BUILDINGS[cell.building.type].name}`);
+                                return;
+                            }
+
+                            // 攻击敌方士兵
+                            const soldierKey = enemyPlayer === 1 ? 'p1' : 'p2';
+                            if (cell.soldiers[soldierKey] > 0) {
+                                cell.soldiers[soldierKey] = Math.max(0, cell.soldiers[soldierKey] - 1);
+                                this.log(`玩家${building.player}的加农炮击杀了1个敌方士兵`);
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+
+            moveSoldiersForPlayer(playerId) {
+                // 只移动指定玩家的士兵
+                const player = this.players[playerId - 1];
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+                const enemyKey = player.id === 1 ? 'p2' : 'p1';
+                const forwardDir = player.id === 1 ? 1 : -1; // 1向下，-1向上
+
+                // 收集所有有士兵的位置（避免移动后重复处理）
+                const soldiersPositions = [];
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        if (this.map[r][c].soldiers[soldierKey] > 0) {
+                            soldiersPositions.push({ r, c, count: this.map[r][c].soldiers[soldierKey] });
+                        }
+                    }
+                }
+
+                // 处理每个士兵组的移动
+                soldiersPositions.forEach(pos => {
+                    const cell = this.map[pos.r][pos.c];
+                    const soldierCount = pos.count;
+
+                    if (soldierCount === 0) return;
+
+                    // 智能选择移动方向
+                    const moveDirection = this.chooseMoveDirection(pos.r, pos.c, player, forwardDir);
+
+                    if (!moveDirection) return;
+
+                    const targetR = pos.r + moveDirection.dr;
+                    const targetC = pos.c + moveDirection.dc;
+
+                    // 边界检查
+                    if (targetR < 0 || targetR >= this.rows || targetC < 0 || targetC >= this.cols) return;
+
+                    const targetCell = this.map[targetR][targetC];
+
+                    // 不能移动到河流
+                    if (targetCell.terrain === 'river') return;
+
+                    // 每次只移动一个士兵
+                    cell.soldiers[soldierKey]--;
+                    targetCell.soldiers[soldierKey]++;
+
+                    // 移动后立即处理战斗和攻击
+                    this.handleCombat(targetR, targetC, player.id);
+                });
+
+                // 战斗后处理
+                this.processCombatResults();
+            }
+
+            chooseMoveDirection(row, col, player, forwardDir) {
+                // 智能选择移动方向：向前、向左、向右
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+                const enemyKey = player.id === 1 ? 'p2' : 'p1';
+
+                // 可能的移动方向：前、左、右
+                const directions = [
+                    { dr: forwardDir, dc: 0, priority: 0, name: '前' },  // 向前
+                    { dr: 0, dc: -1, priority: 0, name: '左' },           // 向左
+                    { dr: 0, dc: 1, priority: 0, name: '右' }             // 向右
+                ];
+
+                // 评估每个方向
+                directions.forEach(dir => {
+                    const targetR = row + dir.dr;
+                    const targetC = col + dir.dc;
+
+                    // 边界检查
+                    if (targetR < 0 || targetR >= this.rows || targetC < 0 || targetC >= this.cols) {
+                        dir.priority = -1000;
+                        return;
+                    }
+
+                    const targetCell = this.map[targetR][targetC];
+
+                    // 河流不可通行
+                    if (targetCell.terrain === 'river') {
+                        dir.priority = -1000;
+                        return;
+                    }
+
+                    // 基础优先级：前 > 左右
+                    if (dir.name === '前') {
+                        dir.priority += 50;
+                    } else {
+                        dir.priority += 20;
+                    }
+
+                    // 如果目标位置有敌方士兵，大幅提高优先级
+                    if (targetCell.soldiers[enemyKey] > 0) {
+                        dir.priority += 100;
+                    }
+
+                    // 如果目标位置有敌方建筑，提高优先级
+                    if (targetCell.building && targetCell.building.player !== player.id) {
+                        dir.priority += 80;
+                    }
+
+                    // 如果目标位置已经有大量友军，降低优先级
+                    if (targetCell.soldiers[soldierKey] >= 3) {
+                        dir.priority -= 30;
+                    }
+
+                    // 随机因素
+                    dir.priority += Math.random() * 10;
+                });
+
+                // 选择优先级最高的方向
+                directions.sort((a, b) => b.priority - a.priority);
+
+                // 如果最高优先级太低，不移动
+                if (directions[0].priority < -500) return null;
+
+                return directions[0];
+            }
+
+            handleCombat(row, col, playerId) {
+                // 处理指定格子的战斗和攻击
+                const cell = this.map[row][col];
+                const soldierKey = playerId === 1 ? 'p1' : 'p2';
+                const enemyKey = playerId === 1 ? 'p2' : 'p1';
+
+                // 1. 如果同格子有敌方士兵，进行战斗
+                if (cell.soldiers[soldierKey] > 0 && cell.soldiers[enemyKey] > 0) {
+                    const attackers = cell.soldiers[soldierKey];
+                    const defenders = cell.soldiers[enemyKey];
+
+                    // 战斗规则：双方互相造成伤害
+                    const attackerDamage = Math.ceil(attackers / 2);
+                    const defenderDamage = Math.ceil(defenders / 2);
+
+                    cell.soldiers[enemyKey] = Math.max(0, defenders - attackerDamage);
+                    cell.soldiers[soldierKey] = Math.max(0, attackers - defenderDamage);
+
+                    if (attackerDamage > 0 || defenderDamage > 0) {
+                        this.log(`⚔️ (${row},${col})发生战斗：玩家${playerId}损失${defenderDamage}士兵，敌方损失${attackerDamage}士兵`);
+                        // 语音播报战斗
+                        voiceManager.announceBattle(`${row}，${col}`, defenderDamage, attackerDamage);
+                    }
+                }
+
+                // 2. 如果有敌方建筑，士兵攻击建筑
+                if (cell.building && cell.building.player !== playerId && cell.soldiers[soldierKey] > 0) {
+                    const attackPower = cell.soldiers[soldierKey];
+                    const damage = Math.min(attackPower, cell.building.hp);
+                    cell.building.hp -= damage;
+
+                    this.log(`🗡️ (${row},${col})玩家${playerId}的${cell.soldiers[soldierKey]}个士兵攻击敌方${BUILDINGS[cell.building.type].name}，造成${damage}伤害`);
+
+                    if (cell.building.hp <= 0) {
+                        this.log(`💥 敌方${BUILDINGS[cell.building.type].name}被摧毁！`);
+                        // 语音播报建筑被摧毁
+                        voiceManager.announceDestroy(BUILDINGS[cell.building.type].name);
+                    }
+                }
+            }
+
+            processCombatResults() {
+                // 清理被摧毁的建筑
+                this.players.forEach(player => {
+                    player.buildings = player.buildings.filter(b => {
+                        if (b.hp <= 0) {
+                            this.map[b.row][b.col].building = null;
+                            return false;
+                        }
+                        return true;
+                    });
+                });
+            }
+
+            checkWin() {
+                const p1 = this.players[0];
+                const p2 = this.players[1];
+
+                const p1Bases = p1.buildings.filter(b => b.type === 'BASE').length;
+                const p2Bases = p2.buildings.filter(b => b.type === 'BASE').length;
+                const p1TotalBuildings = p1.buildings.length;
+                const p2TotalBuildings = p2.buildings.length;
+
+                // 胜利条件1: 摧毁所有基地
+                if (p1Bases === 0 && p2Bases > 0) {
+                    this.endGame(2, '摧毁了所有敌方基地');
+                    return;
+                } else if (p2Bases === 0 && p1Bases > 0) {
+                    this.endGame(1, '摧毁了所有敌方基地');
+                    return;
+                }
+
+                // 胜利条件2: 双方都没有基地，建筑多的获胜
+                if (p1Bases === 0 && p2Bases === 0) {
+                    if (p1TotalBuildings > p2TotalBuildings) {
+                        this.endGame(1, '建筑数量优势');
+                    } else if (p2TotalBuildings > p1TotalBuildings) {
+                        this.endGame(2, '建筑数量优势');
+                    } else {
+                        this.endGame(0, '平局 - 双方实力相当');
+                    }
+                    return;
+                }
+
+                // 胜利条件3: 回合数超限，判定优势方获胜
+                if (this.turn >= 100) {
+                    const p1Score = this.calculateScore(p1);
+                    const p2Score = this.calculateScore(p2);
+
+                    if (p1Score > p2Score) {
+                        this.endGame(1, `综合优势获胜 (${p1Score} vs ${p2Score})`);
+                    } else if (p2Score > p1Score) {
+                        this.endGame(2, `综合优势获胜 (${p2Score} vs ${p1Score})`);
+                    } else {
+                        this.endGame(0, '平局 - 势均力敌');
+                    }
+                    return;
+                }
+
+                // 胜利条件4: 一方完全没有建筑
+                if (p1TotalBuildings === 0) {
+                    this.endGame(2, '完全摧毁敌方所有建筑');
+                } else if (p2TotalBuildings === 0) {
+                    this.endGame(1, '完全摧毁敌方所有建筑');
+                }
+            }
+
+            calculateScore(player) {
+                // 计算综合得分
+                let score = 0;
+                score += player.buildings.length * 10; // 建筑数量
+                score += player.buildings.filter(b => b.type === 'BASE').length * 50; // 基地额外分
+                score += (player.resources.gold || 0);
+                score += (player.resources.wood || 0) * 0.5;
+                score += (player.resources.iron || 0) * 2;
+                score += (player.resources.wheat || 0) * 0.3;
+
+                // 统计士兵数量
+                let soldiers = 0;
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+                for (let r = 0; r < this.rows; r++) {
+                    for (let c = 0; c < this.cols; c++) {
+                        soldiers += this.map[r][c].soldiers[soldierKey];
+                    }
+                }
+                score += soldiers * 5;
+
+                return Math.floor(score);
+            }
+
+            endGame(winnerId, reason) {
+                this.pause();
+
+                let winnerText = '';
+                let detailText = '';
+
+                if (winnerId === 0) {
+                    winnerText = `🤝 平局！`;
+                    detailText = reason;
+                } else {
+                    const winnerName = winnerId === 1 ? '🔵 蓝方' : '🔴 红方';
+                    winnerText = `${winnerName} 获胜！`;
+                    detailText = `胜利原因：${reason}`;
+                }
+
+                this.log(`\n${'='.repeat(50)}`);
+                this.log(`🏆 游戏结束！`);
+                this.log(`${winnerText}`);
+                this.log(`${detailText}`);
+                this.log(`回合数：${this.turn}`);
+
+                // 语音播报胜利
+                if (winnerId === 0) {
+                    voiceManager.announceWin('平局');
+                } else {
+                    const winnerName = winnerId === 1 ? '蓝方' : '红方';
+                    voiceManager.announceWin(winnerName);
+                }
+
+                // 显示最终统计
+                this.players.forEach(player => {
+                    const score = this.calculateScore(player);
+                    const playerName = player.id === 1 ? '🔵 玩家1' : '🔴 玩家2';
+                    this.log(`\n${playerName} 最终数据：`);
+                    this.log(`  - 建筑数量: ${player.buildings.length}`);
+                    this.log(`  - 基地数量: ${player.buildings.filter(b => b.type === 'BASE').length}`);
+                    this.log(`  - 综合得分: ${score}`);
+                });
+                this.log(`${'='.repeat(50)}`);
+
+                const banner = document.getElementById('winnerBanner');
+                document.getElementById('winnerText').innerHTML = `
+                    <div style="font-size: 42px; margin-bottom: 15px;">${winnerText}</div>
+                    <div style="font-size: 18px; color: #666; margin-bottom: 10px;">${detailText}</div>
+                    <div style="font-size: 16px; color: #888;">回合数: ${this.turn}</div>
+                `;
+                banner.classList.add('show');
+            }
+
+            initBuildingButtons() {
+                const buildingTypes = [
+                    'WHEAT_FIELD', 'LUMBER_MILL', 'IRON_MINE', 'SMELTER',
+                    'GOLD_MINE', 'BARRACKS', 'WALL', 'GATE',
+                    'HEALING_CORE', 'MAGIC_CIRCLE', 'CANNON'
+                ];
+
+                // 为两个玩家分别生成建筑按钮
+                ['P1', 'P2'].forEach(playerSuffix => {
+                    const grid = document.getElementById(`buildingGrid${playerSuffix}`);
+                    grid.innerHTML = '';
+
+                    buildingTypes.forEach(type => {
+                        const def = BUILDINGS[type];
+                        const btn = document.createElement('button');
+                        btn.className = 'building-btn';
+                        btn.dataset.buildingType = type;
+
+                        const costStr = Object.entries(def.cost)
+                            .map(([res, val]) => `${this.getResourceIcon(res)}${val}`)
+                            .join(' ');
+
+                        btn.innerHTML = `
+                            <div class="icon">${def.icon}</div>
+                            <div>${def.name}</div>
+                            <div class="cost">${costStr}</div>
+                        `;
+
+                        btn.onclick = () => this.selectBuilding(type);
+                        grid.appendChild(btn);
+                    });
+                });
+
+                this.updateBuildingButtons();
+            }
+
+            getResourceIcon(resource) {
+                const icons = {
+                    gold: '💰',
+                    wood: '🪵',
+                    iron: '⚙️',
+                    rawIron: '🔩',
+                    wheat: '🌾'
+                };
+                return icons[resource] || '';
+            }
+
+            updateBuildingButtons() {
+                // 为两个面板分别更新按钮状态
+                [1, 2].forEach(playerId => {
+                    const player = this.players[playerId - 1];
+                    const panel = document.getElementById(`buildingGridP${playerId}`);
+                    const buttons = panel.querySelectorAll('.building-btn');
+
+                    buttons.forEach(btn => {
+                        const type = btn.dataset.buildingType;
+                        const def = BUILDINGS[type];
+
+                        // 检查是否能建造
+                        let canAfford = true;
+                        for (let res in def.cost) {
+                            if ((player.resources[res] || 0) < def.cost[res]) {
+                                canAfford = false;
+                                break;
+                            }
+                        }
+
+                        btn.disabled = !canAfford;
+
+                        // 高亮选中的建筑（只在当前玩家的面板中）
+                        if (this.currentPlayer === playerId && this.selectedBuilding === type) {
+                            btn.classList.add('selected');
+                        } else {
+                            btn.classList.remove('selected');
+                        }
+                    });
+                });
+            }
+
+            updatePanelStates() {
+                // 更新两个面板的激活状态
+                const panel1 = document.getElementById('actionPanelP1');
+                const panel2 = document.getElementById('actionPanelP2');
+
+                if (this.currentPlayer === 1) {
+                    panel1.classList.add('active');
+                    panel1.classList.remove('inactive');
+                    panel2.classList.remove('active');
+                    panel2.classList.add('inactive');
+                } else {
+                    panel2.classList.add('active');
+                    panel2.classList.remove('inactive');
+                    panel1.classList.remove('active');
+                    panel1.classList.add('inactive');
+                }
+            }
+
+            updateCurrentPlayerIndicator() {
+                const indicator = document.getElementById('currentPlayerIndicator');
+                if (this.currentPlayer === 1) {
+                    indicator.className = 'current-player-indicator player-1-turn';
+                    indicator.textContent = '🔵 玩家1的回合';
+                } else {
+                    indicator.className = 'current-player-indicator player-2-turn';
+                    indicator.textContent = '🔴 玩家2的回合';
+                }
+            }
+
+            selectBuilding(type) {
+                if (!this.gameStarted) return;
+
+                const hintTextId = `hintTextP${this.currentPlayer}`;
+
+                // 直接选择建筑，不取消（支持连续放置）
+                this.selectedBuilding = type;
+                document.getElementById(hintTextId).textContent = `已选择：${BUILDINGS[type].name}，可连续放置多个`;
+
+                this.updateBuildingButtons();
+                this.render();
+            }
+
+            cancelBuildingSelection() {
+                if (!this.gameStarted) return;
+
+                this.selectedBuilding = null;
+                const hintTextId = `hintTextP${this.currentPlayer}`;
+                document.getElementById(hintTextId).textContent = '选择建筑，点击地图放置';
+
+                this.updateBuildingButtons();
+                this.render();
+            }
+
+            cancelAllSelections() {
+                this.cancelBuildingSelection();
+                this.cancelSoldierSelection();
+                this.cancelDemolishMode();
+            }
+
+            toggleDemolishMode() {
+                if (!this.gameStarted) return;
+
+                this.demolishMode = !this.demolishMode;
+
+                // 取消其他选择
+                if (this.demolishMode) {
+                    this.cancelBuildingSelection();
+                    this.cancelSoldierSelection();
+                }
+
+                // 更新按钮状态
+                const btnId = `demolishBtnP${this.currentPlayer}`;
+                const btn = document.getElementById(btnId);
+                const hintTextId = `hintTextP${this.currentPlayer}`;
+
+                if (this.demolishMode) {
+                    btn.classList.add('active');
+                    document.getElementById(hintTextId).textContent = '🔨 拆除模式：点击己方建筑进行拆除（回收50%资源）';
+                    this.log(`🔨 玩家${this.currentPlayer}进入拆除模式`);
+                } else {
+                    btn.classList.remove('active');
+                    document.getElementById(hintTextId).textContent = '选择建筑，点击地图放置';
+                }
+
+                this.render();
+            }
+
+            cancelDemolishMode() {
+                this.demolishMode = false;
+                ['demolishBtnP1', 'demolishBtnP2'].forEach(id => {
+                    document.getElementById(id).classList.remove('active');
+                });
+            }
+
+            demolishBuilding(row, col) {
+                if (!this.gameStarted || !this.demolishMode) return;
+
+                const cell = this.map[row][col];
+
+                // 检查是否有建筑
+                if (!cell.building) {
+                    this.log(`❌ 该位置没有建筑`);
+                    return;
+                }
+
+                // 检查是否是己方建筑
+                if (cell.building.player !== this.currentPlayer) {
+                    this.log(`❌ 不能拆除敌方建筑`);
+                    return;
+                }
+
+                const buildingType = cell.building.type;
+                const buildingDef = BUILDINGS[buildingType];
+                const player = this.players[this.currentPlayer - 1];
+
+                // 计算回收资源（50%）
+                const recoveredResources = {};
+                for (let res in buildingDef.cost) {
+                    const amount = Math.floor(buildingDef.cost[res] / 2);
+                    recoveredResources[res] = amount;
+                    player.resources[res] = (player.resources[res] || 0) + amount;
+                }
+
+                // 移除建筑
+                player.buildings = player.buildings.filter(b =>
+                    !(b.row === row && b.col === col)
+                );
+                cell.building = null;
+
+                // 生成回收资源的显示文本
+                const recoveryText = Object.entries(recoveredResources)
+                    .map(([res, amount]) => `${this.getResourceIcon(res)}${amount}`)
+                    .join(' ');
+
+                this.log(`🔨 玩家${this.currentPlayer}拆除了(${row},${col})的${buildingDef.name}，回收: ${recoveryText}`);
+                voiceManager.speak(`拆除${buildingDef.name}`);
+
+                // 退出拆除模式
+                this.cancelDemolishMode();
+                const hintTextId = `hintTextP${this.currentPlayer}`;
+                document.getElementById(hintTextId).textContent = '拆除成功！继续操作或结束回合';
+
+                this.render();
+            }
+
+            selectSoldier(row, col) {
+                if (!this.gameStarted) return;
+
+                const cell = this.map[row][col];
+                const soldierKey = this.currentPlayer === 1 ? 'p1' : 'p2';
+
+                // 检查是否有己方士兵
+                if (cell.soldiers[soldierKey] <= 0) {
+                    this.log(`❌ 该位置没有己方士兵`);
+                    return;
+                }
+
+                // 检查是否还有未移动的士兵
+                const unmovedSoldiers = cell.soldiers[soldierKey] - cell.soldiersMoved[soldierKey];
+                if (unmovedSoldiers <= 0) {
+                    this.log(`❌ 该位置的士兵本回合已全部移动过`);
+                    return;
+                }
+
+                // 取消建筑选择
+                this.cancelBuildingSelection();
+
+                // 选中士兵
+                this.selectedSoldier = { r: row, c: col };
+
+                this.log(`✅ 选中了位置(${row},${col})的士兵（${unmovedSoldiers}个未移动），点击周围箭头移动`);
+
+                const hintTextId = `hintTextP${this.currentPlayer}`;
+                document.getElementById(hintTextId).textContent = `已选择士兵（${unmovedSoldiers}个可移动），点击周围箭头格子移动`;
+
+                this.render();
+            }
+
+            cancelSoldierSelection() {
+                this.selectedSoldier = null;
+
+                const hintTextId = `hintTextP${this.currentPlayer}`;
+                if (this.gameStarted) {
+                    document.getElementById(hintTextId).textContent = '选择建筑，点击地图放置';
+                }
+
+                this.render();
+            }
+
+            moveSoldierToTarget(targetR, targetC) {
+                if (!this.gameStarted || !this.selectedSoldier) return;
+
+                const { r, c } = this.selectedSoldier;
+                const cell = this.map[r][c];
+                const soldierKey = this.currentPlayer === 1 ? 'p1' : 'p2';
+
+                // 检查是否还有未移动的士兵
+                const unmovedSoldiers = cell.soldiers[soldierKey] - cell.soldiersMoved[soldierKey];
+                if (unmovedSoldiers <= 0) {
+                    this.log(`❌ 该位置已没有可移动的士兵`);
+                    this.cancelSoldierSelection();
+                    return;
+                }
+
+                const targetCell = this.map[targetR][targetC];
+
+                // 检查目标格子士兵数量限制（最多5个）
+                if (targetCell.soldiers[soldierKey] >= 5) {
+                    this.log(`❌ 目标位置士兵已满（最多5个）`);
+                    return;
+                }
+
+                // 移动一个士兵
+                cell.soldiers[soldierKey]--;
+                targetCell.soldiers[soldierKey]++;
+
+                // 标记源位置有一个士兵已移动
+                cell.soldiersMoved[soldierKey]++;
+
+                // 标记目标位置的士兵为已移动
+                targetCell.soldiersMoved[soldierKey]++;
+
+                const dr = targetR - r;
+                const dc = targetC - c;
+                const dirName = dr === -1 ? '上' : dr === 1 ? '下' : dc === -1 ? '左' : '右';
+                this.log(`➡️ 玩家${this.currentPlayer}将士兵从(${r},${c})移动到(${targetR},${targetC}) [${dirName}]`);
+
+                // 移动后立即处理战斗和攻击
+                this.handleCombat(targetR, targetC, this.currentPlayer);
+                this.processCombatResults();
+
+                // 取消选择
+                this.cancelSoldierSelection();
+
+                // 检查胜利条件
+                this.checkWin();
+
+                // 渲染
+                this.render();
+            }
+
+            getValidMoveTargets() {
+                if (!this.selectedSoldier) return [];
+
+                const { r, c } = this.selectedSoldier;
+                const directions = [
+                    { dr: -1, dc: 0, name: 'up' },    // 上
+                    { dr: 1, dc: 0, name: 'down' },   // 下
+                    { dr: 0, dc: -1, name: 'left' },  // 左
+                    { dr: 0, dc: 1, name: 'right' }   // 右
+                ];
+
+                const validTargets = [];
+
+                directions.forEach(dir => {
+                    const targetR = r + dir.dr;
+                    const targetC = c + dir.dc;
+
+                    // 边界检查
+                    if (targetR < 0 || targetR >= this.rows || targetC < 0 || targetC >= this.cols) {
+                        return;
+                    }
+
+                    const targetCell = this.map[targetR][targetC];
+
+                    // 不能移动到河流
+                    if (targetCell.terrain === 'river') {
+                        return;
+                    }
+
+                    validTargets.push({
+                        r: targetR,
+                        c: targetC,
+                        direction: dir.name
+                    });
+                });
+
+                return validTargets;
+            }
+
+            trainSoldier() {
+                if (!this.gameStarted) return;
+
+                const player = this.players[this.currentPlayer - 1];
+
+                // 检查是否有兵营
+                const barracks = player.buildings.filter(b => b.type === 'BARRACKS');
+                if (barracks.length === 0) {
+                    this.log(`❌ 玩家${this.currentPlayer}没有兵营，无法训练士兵`);
+                    return;
+                }
+
+                // 检查铁资源
+                if ((player.resources.iron || 0) < 1) {
+                    this.log(`❌ 玩家${this.currentPlayer}铁资源不足`);
+                    return;
+                }
+
+                // 在兵营附近生成士兵
+                const soldierKey = this.currentPlayer === 1 ? 'p1' : 'p2';
+                let placed = false;
+
+                for (let building of barracks) {
+                    const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                    for (let [dr, dc] of directions) {
+                        const nr = building.row + dr;
+                        const nc = building.col + dc;
+                        if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols) {
+                            const cell = this.map[nr][nc];
+                            if (cell.soldiers[soldierKey] < 5) {
+                                cell.soldiers[soldierKey]++;
+                                player.resources.iron -= 1;
+                                placed = true;
+                                this.log(`✅ 玩家${this.currentPlayer}训练了1个士兵`);
+                                voiceManager.announceTrain(this.currentPlayer, 1);
+                                this.render();
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                if (!placed) {
+                    this.log(`❌ 兵营周围没有空间放置士兵`);
+                }
+            }
+
+            handleCellClick(row, col) {
+                if (!this.gameStarted) return;
+
+                const cell = this.map[row][col];
+                const soldierKey = this.currentPlayer === 1 ? 'p1' : 'p2';
+
+                // 优先处理拆除模式
+                if (this.demolishMode) {
+                    this.demolishBuilding(row, col);
+                    return;
+                }
+
+                // 如果已选中士兵，检查是否点击了移动目标
+                if (this.selectedSoldier) {
+                    const validTargets = this.getValidMoveTargets();
+                    const target = validTargets.find(t => t.r === row && t.c === col);
+
+                    if (target) {
+                        this.moveSoldierToTarget(row, col);
+                        return;
+                    } else {
+                        // 点击其他位置取消选择
+                        this.cancelSoldierSelection();
+                    }
+                }
+
+                // 处理士兵选择
+                if (cell.soldiers[soldierKey] > 0 && !this.selectedBuilding) {
+                    this.selectSoldier(row, col);
+                    return;
+                }
+
+                // 如果选中了建筑，处理建造
+                if (this.selectedBuilding) {
+                    const def = BUILDINGS[this.selectedBuilding];
+
+                    // 检查是否可以建造
+                    if (cell.building) {
+                        this.log(`❌ 该位置已有建筑`);
+                        return;
+                    }
+
+                    if (cell.terrain === 'river') {
+                        this.log(`❌ 不能在河流上建造`);
+                        return;
+                    }
+
+                    if (def.requireTerrain && cell.terrain !== def.requireTerrain) {
+                        this.log(`❌ ${def.name}需要建在${def.requireTerrain === 'forest' ? '森林' : '特定地形'}上`);
+                        return;
+                    }
+
+                    // 检查是否在己方区域（强制限制）
+                    const isPlayer1 = this.currentPlayer === 1;
+                    const isTopHalf = row < CONFIG.MIDLINE;
+
+                    if ((isPlayer1 && !isTopHalf) || (!isPlayer1 && isTopHalf)) {
+                        this.log(`❌ 不能在对方区域建造！玩家1只能在上半区建造，玩家2只能在下半区建造`);
+                        return;
+                    }
+
+                    // 尝试建造
+                    if (this.placeBuilding(this.currentPlayer, this.selectedBuilding, row, col)) {
+                        // 保持选择状态，支持连续放置
+                        const hintTextId = `hintTextP${this.currentPlayer}`;
+                        document.getElementById(hintTextId).textContent = `建造成功！继续放置${BUILDINGS[this.selectedBuilding].name}或选择其他建筑`;
+                        this.updateBuildingButtons();
+                        this.render();
+                    }
+                }
+            }
+
+            render() {
+                this.renderBoard();
+                this.renderResources();
+                if (this.gameStarted) {
+                    this.updateBuildingButtons();
+                }
+            }
+
+            renderBoard() {
+                const boardDiv = document.getElementById('gameBoard');
+                boardDiv.innerHTML = '';
+
+                for (let r = 0; r < this.rows; r++) {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'board-row';
+
+                    for (let c = 0; c < this.cols; c++) {
+                        const cell = this.map[r][c];
+                        const cellDiv = document.createElement('div');
+                        cellDiv.className = 'cell';
+
+                        // 地形
+                        if (cell.terrain === 'forest') {
+                            cellDiv.classList.add('terrain-forest');
+                        } else if (cell.terrain === 'river') {
+                            cellDiv.classList.add('terrain-river');
+                        }
+
+                        // 中线
+                        if (r === CONFIG.MIDLINE - 1) {
+                            cellDiv.classList.add('terrain-midline');
+                        }
+
+                        // 添加点击事件和高亮
+                        if (this.gameStarted) {
+                            const soldierKey = this.currentPlayer === 1 ? 'p1' : 'p2';
+
+                            // 拆除模式：高亮己方建筑
+                            if (this.demolishMode && cell.building && cell.building.player === this.currentPlayer) {
+                                cellDiv.classList.add('can-demolish');
+                            }
+
+                            // 如果选中了士兵，显示可移动的目标格子
+                            if (this.selectedSoldier) {
+                                const validTargets = this.getValidMoveTargets();
+                                const target = validTargets.find(t => t.r === r && t.c === c);
+
+                                if (target) {
+                                    cellDiv.classList.add('move-target');
+                                    cellDiv.classList.add(`dir-${target.direction}`);
+                                }
+
+                                // 高亮选中的士兵
+                                if (this.selectedSoldier.r === r && this.selectedSoldier.c === c) {
+                                    cellDiv.classList.add('selected-soldier');
+                                }
+                            }
+
+                            // 如果有己方士兵，添加可点击样式
+                            if (cell.soldiers[soldierKey] > 0) {
+                                cellDiv.classList.add('has-soldier');
+                            }
+
+                            // 如果选中了建筑，高亮可放置的格子
+                            if (this.selectedBuilding) {
+                                const def = BUILDINGS[this.selectedBuilding];
+                                let canPlace = true;
+
+                                if (cell.building) canPlace = false;
+                                if (cell.terrain === 'river') canPlace = false;
+                                if (def.requireTerrain && cell.terrain !== def.requireTerrain) canPlace = false;
+
+                                // 检查区域限制
+                                const isPlayer1 = this.currentPlayer === 1;
+                                const isTopHalf = r < CONFIG.MIDLINE;
+                                if ((isPlayer1 && !isTopHalf) || (!isPlayer1 && isTopHalf)) {
+                                    canPlace = false;
+                                }
+
+                                if (canPlace) {
+                                    cellDiv.classList.add('valid-placement');
+                                    cellDiv.classList.add('clickable');
+                                }
+                            }
+
+                            // 添加点击事件
+                            cellDiv.onclick = () => this.handleCellClick(r, c);
+                        }
+
+                        // 建筑
+                        if (cell.building) {
+                            cellDiv.classList.add(`building-p${cell.building.player}`);
+
+                            const icon = document.createElement('div');
+                            icon.className = 'building-icon';
+                            icon.textContent = BUILDINGS[cell.building.type].icon;
+                            cellDiv.appendChild(icon);
+
+                            // 血条
+                            const hpBar = document.createElement('div');
+                            hpBar.className = 'hp-bar';
+                            const hpFill = document.createElement('div');
+                            hpFill.className = 'hp-fill';
+                            hpFill.style.width = `${(cell.building.hp / cell.building.maxHp) * 100}%`;
+                            hpBar.appendChild(hpFill);
+                            cellDiv.appendChild(hpBar);
+                        }
+
+                        // 士兵
+                        const totalSoldiers = cell.soldiers.p1 + cell.soldiers.p2;
+                        if (totalSoldiers > 0) {
+                            const soldierDiv = document.createElement('div');
+                            soldierDiv.className = 'soldiers';
+                            if (cell.soldiers.p1 > 0 && cell.soldiers.p2 > 0) {
+                                soldierDiv.textContent = `${cell.soldiers.p1}v${cell.soldiers.p2}`;
+                            } else if (cell.soldiers.p1 > 0) {
+                                soldierDiv.textContent = cell.soldiers.p1;
+                                soldierDiv.style.color = '#3498db';
+                            } else {
+                                soldierDiv.textContent = cell.soldiers.p2;
+                                soldierDiv.style.color = '#e74c3c';
+                            }
+                            cellDiv.appendChild(soldierDiv);
+                        }
+
+                        rowDiv.appendChild(cellDiv);
+                    }
+
+                    boardDiv.appendChild(rowDiv);
+                }
+            }
+
+            calculateResourceChanges(player) {
+                // 计算每回合的资源生产和消耗
+                const production = { gold: 0, wood: 0, iron: 0, rawIron: 0, wheat: 0 };
+                const consumption = { gold: 0, wood: 0, iron: 0, rawIron: 0, wheat: 0 };
+
+                player.buildings.forEach(building => {
+                    const def = BUILDINGS[building.type];
+
+                    // 消耗
+                    for (let res in def.consume) {
+                        consumption[res] = (consumption[res] || 0) + def.consume[res];
+                    }
+
+                    // 生产
+                    for (let res in def.produce) {
+                        production[res] = (production[res] || 0) + def.produce[res];
+                    }
+                });
+
+                return { production, consumption };
+            }
+
+            renderResources() {
+                // 为每个玩家单独渲染资源
+                for (let i = 0; i < this.players.length; i++) {
+                    const player = this.players[i];
+                    const playerId = i + 1;
+                    const container = document.getElementById(`p${playerId}-resources`);
+                    container.innerHTML = '';
+
+                    // 计算资源变化
+                    const { production, consumption } = this.calculateResourceChanges(player);
+
+                    // 计算基地数量
+                    const baseCount = player.buildings.filter(b => b.type === 'BASE').length;
+
+                    const resources = [
+                        { name: '金币', key: 'gold', icon: '💰' },
+                        { name: '木头', key: 'wood', icon: '🪵' },
+                        { name: '铁', key: 'iron', icon: '⚙️' },
+                        { name: '粗铁', key: 'rawIron', icon: '🔩' },
+                        { name: '麦子', key: 'wheat', icon: '🌾' },
+                        { name: '基地', key: 'bases', icon: '🏰', value: baseCount, noChange: true }
+                    ];
+
+                    resources.forEach(res => {
+                        const div = document.createElement('div');
+                        div.className = 'resource';
+                        const value = res.value !== undefined ? res.value : (player.resources[res.key] || 0);
+
+                        let changeText = '';
+                        if (!res.noChange) {
+                            const prod = production[res.key] || 0;
+                            const cons = consumption[res.key] || 0;
+                            const net = prod - cons;
+
+                            if (prod > 0 || cons > 0) {
+                                let parts = [];
+                                if (prod > 0) parts.push(`<span class="resource-produce">+${prod}</span>`);
+                                if (cons > 0) parts.push(`<span class="resource-consume">-${cons}</span>`);
+                                changeText = `<span class="resource-change">${parts.join(' ')}</span>`;
+                            }
+                        }
+
+                        div.innerHTML = `
+                            ${res.icon} ${res.name}: <strong>${value}</strong>
+                            ${changeText}
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            }
+
+            // AI模式设置
+            setAIMode(mode) {
+                this.aiMode = mode;
+                this.log(`🤖 玩家2模式设置为: ${mode === 'ai' ? 'AI玩家' : '人类玩家'}`);
+                if (mode === 'ai') {
+                    voiceManager.speak('玩家2切换为AI模式');
+                }
+            }
+
+            // AI难度设置
+            setAIDifficulty(difficulty) {
+                this.aiDifficulty = difficulty;
+                const difficultyNames = {
+                    'easy': '简单',
+                    'medium': '中等',
+                    'hard': '困难',
+                    'expert': '专家'
+                };
+                this.log(`🎯 AI难度设置为: ${difficultyNames[difficulty]}`);
+                voiceManager.speak(`AI难度${difficultyNames[difficulty]}`);
+            }
+
+            // AI引擎设置
+            setAIEngine(engine) {
+                this.aiEngine = engine;
+                const engineNames = {
+                    'traditional': '传统AI',
+                    'llm': '大模型AI (DeepSeek R1 1.5B)'
+                };
+                this.log(`🧠 AI引擎设置为: ${engineNames[engine]}`);
+
+                if (engine === 'llm') {
+                    voiceManager.speak('大模型AI引擎已启用');
+                    this.testOllama(); // 自动测试连接
+                } else {
+                    voiceManager.speak('传统AI引擎');
+                }
+            }
+
+            // 测试 Ollama 连接
+            async testOllama() {
+                const statusText = document.getElementById('ollamaStatusText');
+                statusText.textContent = '测试中...';
+                statusText.style.color = '#f39c12';
+
+                try {
+                    const isConnected = await this.ollamaClient.testConnection();
+
+                    if (isConnected) {
+                        statusText.textContent = '✅ 已连接';
+                        statusText.style.color = '#27ae60';
+                        this.log('✅ Ollama 连接成功！模型: deepseek-r1:1.5b');
+                    } else {
+                        statusText.textContent = '❌ 连接失败';
+                        statusText.style.color = '#e74c3c';
+                        this.log('❌ Ollama 连接失败，请确保已启动 Ollama 服务');
+                    }
+                } catch (error) {
+                    statusText.textContent = '❌ 连接错误';
+                    statusText.style.color = '#e74c3c';
+                    this.log(`❌ Ollama 连接错误: ${error.message}`);
+                }
+            }
+
+            // AI执行回合
+            async executeAITurn() {
+                if (!this.gameStarted || this.currentPlayer !== 2 || this.aiMode !== 'ai') {
+                    return;
+                }
+
+                // 显示AI思考指示器
+                const indicator = document.getElementById('aiThinkingIndicator');
+                indicator.classList.add('active');
+
+                const player = this.players[1]; // 玩家2
+
+                try {
+                    if (this.aiEngine === 'llm') {
+                        // 使用大模型AI
+                        this.log('🚀 [大模型AI] 启动中...');
+
+                        const llmAI = new LLMAIPlayer(2, this.ollamaClient);
+                        await llmAI.executeTurn(this, player);
+
+                    } else {
+                        // 使用传统AI
+                        const thinkingTime = this.aiDifficulty === 'expert' ? 1500 :
+                                             this.aiDifficulty === 'hard' ? 1000 :
+                                             this.aiDifficulty === 'medium' ? 800 : 500;
+
+                        await new Promise(resolve => setTimeout(resolve, thinkingTime));
+
+                        const aiAgent = new AIPlayer(2, this.aiDifficulty);
+                        aiAgent.executeTurn(this, player);
+                    }
+
+                    // 隐藏思考指示器
+                    indicator.classList.remove('active');
+
+                    // 自动结束AI回合
+                    setTimeout(() => {
+                        this.endTurn();
+                    }, 300);
+
+                } catch (error) {
+                    console.error('AI执行失败:', error);
+                    indicator.classList.remove('active');
+
+                    // 降级处理
+                    this.log('❌ AI执行失败，请检查 Ollama 是否运行');
+                    const fallbackAI = new AIPlayer(2, 'expert');
+                    fallbackAI.executeTurn(this, player);
+
+                    setTimeout(() => {
+                        this.endTurn();
+                    }, 300);
+                }
+            }
+
+            // 禁用AI设置（游戏开始后）
+            disableAISettings() {
+                const aiModeRadios = document.querySelectorAll('input[name="aiMode"]');
+                aiModeRadios.forEach(radio => {
+                    radio.disabled = true;
+                });
+
+                const aiDifficultySelect = document.getElementById('aiDifficulty');
+                if (aiDifficultySelect) {
+                    aiDifficultySelect.disabled = true;
+                }
+
+                const aiEngineSelect = document.getElementById('aiEngine');
+                if (aiEngineSelect) {
+                    aiEngineSelect.disabled = true;
+                }
+
+                // 添加视觉反馈
+                const aiSettingsDivs = document.querySelectorAll('.ai-settings');
+                aiSettingsDivs.forEach(div => {
+                    div.style.opacity = '0.5';
+                    div.style.pointerEvents = 'none';
+                });
+            }
+
+            // 启用AI设置（重置游戏后）
+            enableAISettings() {
+                const aiModeRadios = document.querySelectorAll('input[name="aiMode"]');
+                aiModeRadios.forEach(radio => {
+                    radio.disabled = false;
+                });
+
+                const aiDifficultySelect = document.getElementById('aiDifficulty');
+                if (aiDifficultySelect) {
+                    aiDifficultySelect.disabled = false;
+                }
+
+                const aiEngineSelect = document.getElementById('aiEngine');
+                if (aiEngineSelect) {
+                    aiEngineSelect.disabled = false;
+                }
+
+                // 恢复视觉效果
+                const aiSettingsDivs = document.querySelectorAll('.ai-settings');
+                aiSettingsDivs.forEach(div => {
+                    div.style.opacity = '1';
+                    div.style.pointerEvents = 'auto';
+                });
+            }
+
+            log(message) {
+                const logDiv = document.getElementById('gameLog');
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.textContent = message;
+                logDiv.appendChild(entry);
+                logDiv.scrollTop = logDiv.scrollHeight;
+            }
+        }
+
+        // AI代理 - 双策略版本（玩家1增强智能）
+        class AIAgent {
+            constructor(playerId) {
+                this.playerId = playerId;
+                // 玩家1：智能进攻型，玩家2：军事扩张型
+                this.strategy = playerId === 1 ? 'intelligent_offensive' : 'military';
+            }
+
+            makeDecision(game, player) {
+                // 检查基地
+                const hasBase = player.buildings.some(b => b.type === 'BASE');
+                if (!hasBase) {
+                    this.tryBuild(game, player, 'BASE');
+                    game.log(`🤖 玩家${this.playerId} [${this.strategy === 'intelligent_offensive' ? '智能进攻型' : '军事型'}] AI: 紧急重建基地！`);
+                    return;
+                }
+
+                // 根据策略类型执行决策
+                if (this.strategy === 'intelligent_offensive') {
+                    this.intelligentOffensiveStrategy(game, player);
+                } else {
+                    this.militaryStrategy(game, player);
+                }
+            }
+
+            // ========== 玩家1：智能进攻型AI（方案A） ==========
+
+            intelligentOffensiveStrategy(game, player) {
+                // 1. 局势评估
+                const situation = this.evaluateSituation(game, player);
+
+                game.log(`🧠 玩家${this.playerId} [智能进攻型]: 局势分析 - 军事优势:${situation.militaryAdvantage.toFixed(1)}, 威胁等级:${situation.threatLevel.toFixed(2)}, 经济优势:${situation.economicAdvantage.toFixed(0)}`);
+
+                // 2. 威胁感知和应对
+                if (situation.threatLevel > 0.6) {
+                    game.log(`⚠️ 玩家${this.playerId}: 检测到高威胁！启动紧急防御`);
+                    this.handleEmergencyDefense(game, player, situation);
+                    return;
+                }
+
+                // 3. 动态策略调整
+                const phase = this.determineGamePhase(game, situation);
+
+                if (phase === 'early') {
+                    this.earlyGameTactics(game, player, situation);
+                } else if (phase === 'mid') {
+                    this.midGameTactics(game, player, situation);
+                } else {
+                    this.lateGameTactics(game, player, situation);
+                }
+            }
+
+            // 局势评估系统
+            evaluateSituation(game, player) {
+                const enemy = game.players[player.id === 1 ? 1 : 0];
+
+                // 计算军事力量
+                const myMilitary = this.calculateMilitaryPower(game, player);
+                const enemyMilitary = this.calculateMilitaryPower(game, enemy);
+
+                // 计算经济实力
+                const myEconomy = this.calculateEconomicPower(player);
+                const enemyEconomy = this.calculateEconomicPower(enemy);
+
+                // 计算威胁等级
+                const threatLevel = this.calculateThreatLevel(game, player);
+
+                // 资源健康度
+                const resourceHealth = this.calculateResourceHealth(player);
+
+                return {
+                    militaryAdvantage: myMilitary - enemyMilitary,
+                    economicAdvantage: myEconomy - enemyEconomy,
+                    threatLevel: threatLevel,
+                    resourceHealth: resourceHealth,
+                    myMilitary: myMilitary,
+                    enemyMilitary: enemyMilitary
+                };
+            }
+
+            calculateMilitaryPower(game, player) {
+                let power = 0;
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+
+                // 士兵数量
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        power += game.map[r][c].soldiers[soldierKey] * 5;
+                    }
+                }
+
+                // 兵营
+                power += player.buildings.filter(b => b.type === 'BARRACKS').length * 10;
+
+                // 加农炮
+                power += player.buildings.filter(b => b.type === 'CANNON').length * 15;
+
+                return power;
+            }
+
+            calculateEconomicPower(player) {
+                let power = 0;
+                power += (player.resources.gold || 0) * 2;
+                power += (player.resources.wood || 0) * 0.5;
+                power += (player.resources.iron || 0) * 1.5;
+                power += (player.resources.wheat || 0) * 0.3;
+                power += player.buildings.filter(b => b.type === 'GOLD_MINE').length * 20;
+                power += player.buildings.filter(b => b.type === 'WHEAT_FIELD').length * 5;
+                power += player.buildings.filter(b => b.type === 'LUMBER_MILL').length * 10;
+                return power;
+            }
+
+            calculateThreatLevel(game, player) {
+                const enemyId = player.id === 1 ? 2 : 1;
+                const enemySoldierKey = player.id === 1 ? 'p2' : 'p1';
+                const myBases = player.buildings.filter(b => b.type === 'BASE');
+
+                if (myBases.length === 0) return 1.0;
+
+                let minDistance = Infinity;
+                let enemySoldierCount = 0;
+
+                // 找到最近的敌方士兵
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        if (game.map[r][c].soldiers[enemySoldierKey] > 0) {
+                            enemySoldierCount += game.map[r][c].soldiers[enemySoldierKey];
+
+                            myBases.forEach(base => {
+                                const dist = Math.abs(base.row - r) + Math.abs(base.col - c);
+                                minDistance = Math.min(minDistance, dist);
+                            });
+                        }
+                    }
+                }
+
+                if (minDistance === Infinity) return 0;
+
+                // 威胁等级 = 敌方士兵数量 / 距离
+                return Math.min(1.0, enemySoldierCount / Math.max(1, minDistance));
+            }
+
+            calculateResourceHealth(player) {
+                const wheat = player.resources.wheat || 0;
+                const wood = player.resources.wood || 0;
+                const iron = player.resources.iron || 0;
+
+                // 健康度评分
+                let health = 0;
+                if (wheat > 20) health += 0.4;
+                else if (wheat > 10) health += 0.2;
+
+                if (wood > 30) health += 0.3;
+                else if (wood > 15) health += 0.15;
+
+                if (iron > 15) health += 0.3;
+                else if (iron > 5) health += 0.15;
+
+                return health;
+            }
+
+            // 判定游戏阶段
+            determineGamePhase(game, situation) {
+                if (game.turn < 15) return 'early';
+                if (game.turn < 40) return 'mid';
+                return 'late';
+            }
+
+            // 早期战术
+            earlyGameTactics(game, player, situation) {
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`🎯 玩家${this.playerId} [智能进攻]: 早期发展阶段`);
+
+                // 1. 保证粮食供应
+                if (buildings.wheat < 3 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                        game.log(`🤖 玩家${this.playerId}: 建造麦田保障粮食`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 2. 快速建造兵营
+                if (buildings.barracks < 2 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'BARRACKS')) {
+                        game.log(`🤖 玩家${this.playerId}: 建造兵营准备军事力量`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 3. 建造伐木场
+                if (buildings.lumber < 2 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'LUMBER_MILL', true)) {
+                        game.log(`🤖 玩家${this.playerId}: 建造伐木场支持发展`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 4. 铁矿产业
+                if (buildings.ironMine < 2 && resources.wood >= 10 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'IRON_MINE')) {
+                        game.log(`🤖 玩家${this.playerId}: 建造铁矿`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 5. 生产士兵
+                if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(2, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 玩家${this.playerId}: 训练${produced}个士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+            }
+
+            // 中期战术
+            midGameTactics(game, player, situation) {
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`⚔️ 玩家${this.playerId} [智能进攻]: 中期进攻阶段`);
+
+                // 智能目标选择
+                const target = this.selectAttackTarget(game, player);
+                if (target) {
+                    game.log(`🎯 玩家${this.playerId}: 锁定目标 - ${BUILDINGS[target.type].name} 在(${target.pos.r},${target.pos.c})`);
+                }
+
+                // 1. 如果军事优势，大量爆兵
+                if (situation.militaryAdvantage > 5) {
+                    if (buildings.barracks > 0 && resources.iron >= 3 && actionsThisTurn < maxActions) {
+                        const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                        if (produced > 0) {
+                            game.log(`🤖 玩家${this.playerId}: 优势扩大！大量训练${produced}个士兵`);
+                            actionsThisTurn++;
+                        }
+                    }
+                } else {
+                    // 2. 否则平衡发展
+                    if (buildings.smelter < 2 && resources.rawIron >= 1 && resources.wood >= 5 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                        if (this.tryBuild(game, player, 'SMELTER')) {
+                            game.log(`🤖 玩家${this.playerId}: 建造冶铁厂`);
+                            actionsThisTurn++;
+                        }
+                    }
+
+                    if (buildings.barracks < 3 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                        if (this.tryBuild(game, player, 'BARRACKS')) {
+                            game.log(`🤖 玩家${this.playerId}: 扩建兵营`);
+                            actionsThisTurn++;
+                        }
+                    }
+                }
+
+                // 3. 建造加农炮
+                if (buildings.cannon < 2 && resources.wood >= 25 && resources.iron >= 30 && resources.gold >= 20 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'CANNON')) {
+                        game.log(`🤖 玩家${this.playerId}: 建造加农炮增强火力`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 4. 持续生产士兵
+                if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(2, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 玩家${this.playerId}: 训练${produced}个进攻士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 5. 经济支持
+                if (buildings.gold < 1 && resources.iron >= 15 && resources.wood >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'GOLD_MINE')) {
+                        game.log(`🤖 玩家${this.playerId}: 建造金矿`);
+                        actionsThisTurn++;
+                    }
+                }
+            }
+
+            // 后期战术
+            lateGameTactics(game, player, situation) {
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`🔥 玩家${this.playerId} [智能进攻]: 后期总攻阶段`);
+
+                const target = this.selectAttackTarget(game, player);
+                if (target) {
+                    game.log(`🎯 玩家${this.playerId}: 主要目标 - ${BUILDINGS[target.type].name}`);
+                }
+
+                // 1. 全力爆兵
+                if (buildings.barracks > 0 && resources.iron >= 3 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 玩家${this.playerId}: 总攻准备！训练${produced}个士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 2. 建造更多加农炮
+                if (buildings.cannon < 4 && resources.wood >= 25 && resources.iron >= 30 && resources.gold >= 20 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'CANNON')) {
+                        game.log(`🤖 玩家${this.playerId}: 火力覆盖！建造加农炮`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 3. 补充资源
+                if (situation.resourceHealth < 0.3 && actionsThisTurn < maxActions) {
+                    if (buildings.wheat < 4) {
+                        if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                            game.log(`🤖 玩家${this.playerId}: 补充粮食`);
+                            actionsThisTurn++;
+                        }
+                    }
+                }
+            }
+
+            // 紧急防御处理
+            handleEmergencyDefense(game, player, situation) {
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`🛡️ 玩家${this.playerId}: 紧急防御模式！`);
+
+                // 1. 优先建造城墙
+                if (buildings.walls < 3 && resources.wood >= 10 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'WALL')) {
+                        game.log(`🤖 玩家${this.playerId}: 紧急建造城墙`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 2. 生产防御士兵
+                if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 玩家${this.playerId}: 紧急训练${produced}个防御士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 3. 建造回血核心
+                if (buildings.healing < 1 && resources.wood >= 20 && resources.iron >= 10 && resources.gold >= 15 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'HEALING_CORE')) {
+                        game.log(`🤖 玩家${this.playerId}: 建造回血核心`);
+                        actionsThisTurn++;
+                    }
+                }
+            }
+
+            // 智能目标选择系统
+            selectAttackTarget(game, player) {
+                const enemyId = player.id === 1 ? 2 : 1;
+                const targets = [];
+
+                // 收集所有敌方建筑
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        const cell = game.map[r][c];
+                        if (cell.building && cell.building.player === enemyId) {
+                            const priority = this.getTargetPriority(cell.building.type);
+                            const distance = this.getDistanceToFrontline(game, player, r, c);
+
+                            targets.push({
+                                type: cell.building.type,
+                                pos: {r, c},
+                                priority: priority,
+                                distance: distance,
+                                hp: cell.building.hp
+                            });
+                        }
+                    }
+                }
+
+                if (targets.length === 0) return null;
+
+                // 排序：优先级 > 距离 > 血量
+                targets.sort((a, b) => {
+                    if (a.priority !== b.priority) return b.priority - a.priority;
+                    if (a.distance !== b.distance) return a.distance - b.distance;
+                    return a.hp - b.hp;
+                });
+
+                return targets[0];
+            }
+
+            getTargetPriority(buildingType) {
+                const priorities = {
+                    'BASE': 100,        // 基地最高优先级
+                    'CANNON': 90,       // 加农炮威胁大
+                    'BARRACKS': 80,     // 兵营产兵
+                    'GOLD_MINE': 70,    // 经济建筑
+                    'HEALING_CORE': 60, // 回血核心
+                    'SMELTER': 50,
+                    'IRON_MINE': 45,
+                    'LUMBER_MILL': 40,
+                    'WHEAT_FIELD': 30,
+                    'WALL': 20,
+                    'GATE': 15
+                };
+                return priorities[buildingType] || 30;
+            }
+
+            getDistanceToFrontline(game, player, targetR, targetC) {
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+                let minDistance = Infinity;
+
+                // 找到最近的己方士兵
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        if (game.map[r][c].soldiers[soldierKey] > 0) {
+                            const dist = Math.abs(targetR - r) + Math.abs(targetC - c);
+                            minDistance = Math.min(minDistance, dist);
+                        }
+                    }
+                }
+
+                return minDistance === Infinity ? 999 : minDistance;
+            }
+
+            economicStrategy(game, player) {
+                // 经济发展型策略 - 优先发展资源和科技
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`📊 玩家${this.playerId} [经济型]: 开始经济发展决策`);
+
+                // 1. 优先建造麦田（粮食是基础）
+                if (buildings.wheat < 6 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 建造麦田扩大粮食生产`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 2. 快速发展木材产业
+                if (buildings.lumber < 4 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'LUMBER_MILL', true)) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 建造伐木场发展木材工业`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 3. 建立完整的铁矿产业链
+                if (buildings.ironMine < 3 && resources.wood >= 10 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'IRON_MINE')) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 建造铁矿扩大原材料产能`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                if (buildings.smelter < 3 && resources.rawIron >= 1 && resources.wood >= 5 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'SMELTER')) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 建造冶铁厂提升资源精炼能力`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 4. 重点发展金矿（经济型核心）
+                if (buildings.gold < 3 && resources.iron >= 15 && resources.wood >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'GOLD_MINE')) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 建造金矿积累经济优势`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 5. 中后期才建兵营（防御性）
+                if (game.turn > 15 && buildings.barracks < 1 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'BARRACKS')) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 建造兵营作为防御力量`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 6. 少量士兵用于防御
+                if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, 1);
+                    if (produced > 0) {
+                        game.log(`🤖 玩家${this.playerId} [经济型]: 训练${produced}个防御士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 7. 后期发展高级建筑和防御设施
+                if (game.turn > 25 && actionsThisTurn < maxActions) {
+                    if (buildings.healing < 2 && resources.wood >= 20 && resources.iron >= 10 && resources.gold >= 15) {
+                        if (this.tryBuild(game, player, 'HEALING_CORE')) {
+                            game.log(`🤖 玩家${this.playerId} [经济型]: 建造回血核心增强生存力`);
+                            actionsThisTurn++;
+                        }
+                    } else if (buildings.walls < 5 && resources.wood >= 10 && resources.iron >= 5) {
+                        if (this.tryBuild(game, player, 'WALL')) {
+                            game.log(`🤖 玩家${this.playerId} [经济型]: 建造城墙强化防御`);
+                            actionsThisTurn++;
+                        }
+                    }
+                }
+
+                if (actionsThisTurn === 0) {
+                    game.log(`🤖 玩家${this.playerId} [经济型]: 蓄积资源中...`);
+                }
+            }
+
+            militaryStrategy(game, player) {
+                // 军事扩张型策略 - 快速爆兵和进攻
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`⚔️ 玩家${this.playerId} [军事型]: 开始军事扩张决策`);
+
+                // 1. 基础粮食保障（够用即可）
+                if (buildings.wheat < 3 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 建造麦田保障粮食`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 2. 快速建造兵营（军事型核心）
+                if (buildings.barracks < 3 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'BARRACKS')) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 建造兵营扩大军事实力`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 3. 保证木材供应（建筑需要）
+                if (buildings.lumber < 2 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'LUMBER_MILL', true)) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 建造伐木场支持军事建设`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 4. 铁矿产业链（生产士兵需要铁）
+                if (buildings.ironMine < 2 && resources.wood >= 10 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'IRON_MINE')) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 建造铁矿支持武器生产`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                if (buildings.smelter < 2 && resources.rawIron >= 1 && resources.wood >= 5 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'SMELTER')) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 建造冶铁厂精炼武器材料`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 5. 大量生产士兵（军事型重点）
+                if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 大量训练${produced}个进攻士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 6. 中期建造攻击性建筑
+                if (game.turn > 15 && actionsThisTurn < maxActions) {
+                    if (buildings.cannon < 3 && resources.wood >= 25 && resources.iron >= 30 && resources.gold >= 20) {
+                        if (this.tryBuild(game, player, 'CANNON')) {
+                            game.log(`🤖 玩家${this.playerId} [军事型]: 建造加农炮增强火力压制`);
+                            actionsThisTurn++;
+                        }
+                    }
+                }
+
+                // 7. 少量金矿用于高级武器
+                if (game.turn > 10 && buildings.gold < 1 && resources.iron >= 15 && resources.wood >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'GOLD_MINE')) {
+                        game.log(`🤖 玩家${this.playerId} [军事型]: 建造金矿支持高级武器研发`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                if (actionsThisTurn === 0) {
+                    game.log(`🤖 玩家${this.playerId} [军事型]: 等待资源准备下一波进攻...`);
+                }
+            }
+
+            getBuildingsCount(player) {
+                return {
+                    wheat: player.buildings.filter(b => b.type === 'WHEAT_FIELD').length,
+                    lumber: player.buildings.filter(b => b.type === 'LUMBER_MILL').length,
+                    ironMine: player.buildings.filter(b => b.type === 'IRON_MINE').length,
+                    smelter: player.buildings.filter(b => b.type === 'SMELTER').length,
+                    gold: player.buildings.filter(b => b.type === 'GOLD_MINE').length,
+                    barracks: player.buildings.filter(b => b.type === 'BARRACKS').length,
+                    cannon: player.buildings.filter(b => b.type === 'CANNON').length,
+                    healing: player.buildings.filter(b => b.type === 'HEALING_CORE').length,
+                    walls: player.buildings.filter(b => b.type === 'WALL').length
+                };
+            }
+
+            tryBuild(game, player, buildingType, needForest = false) {
+                // 寻找合适的建造位置
+                const startRow = this.playerId === 1 ? 0 : Math.floor(CONFIG.ROWS / 2);
+                const endRow = this.playerId === 1 ? Math.floor(CONFIG.ROWS / 2) : CONFIG.ROWS;
+
+                for (let r = startRow; r < endRow; r++) {
+                    for (let c = 1; c < CONFIG.COLS - 1; c++) {
+                        const cell = game.map[r][c];
+                        if (!cell.building && cell.terrain !== 'river') {
+                            if (needForest && cell.terrain !== 'forest') continue;
+                            if (BUILDINGS[buildingType].requireTerrain && cell.terrain !== BUILDINGS[buildingType].requireTerrain) continue;
+
+                            if (game.placeBuilding(this.playerId, buildingType, r, c)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+
+            produceSoldiers(game, player, count) {
+                // 在兵营批量生产士兵
+                let produced = 0;
+                const soldierKey = this.playerId === 1 ? 'p1' : 'p2';
+
+                for (let i = 0; i < count; i++) {
+                    if ((player.resources.iron || 0) < 1) break;
+
+                    // 寻找有空间的兵营
+                    let placed = false;
+                    for (let building of player.buildings) {
+                        if (building.type === 'BARRACKS') {
+                            // 在兵营附近放置士兵
+                            const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                            for (let [dr, dc] of directions) {
+                                const nr = building.row + dr;
+                                const nc = building.col + dc;
+                                if (nr >= 0 && nr < game.rows && nc >= 0 && nc < game.cols) {
+                                    const cell = game.map[nr][nc];
+                                    if (cell.soldiers[soldierKey] < 5) {
+                                        cell.soldiers[soldierKey]++;
+                                        player.resources.iron -= 1;
+                                        produced++;
+                                        placed = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (placed) break;
+                        }
+                    }
+                    if (!placed) break;
+                }
+
+                // 语音播报训练士兵
+                if (produced > 0) {
+                    voiceManager.announceTrain(this.playerId, produced);
+                }
+
+                return produced;
+            }
+        }
+
+        // Ollama API 客户端
+        class OllamaClient {
+            constructor(baseURL = 'http://127.0.0.1:11434', model = 'deepseek-r1:1.5b') {
+                this.baseURL = baseURL;
+                this.model = model;
+                this.conversationHistory = [];
+            }
+
+            async chat(prompt, options = {}) {
+                const url = `${this.baseURL}/v1/chat/completions`;
+
+                const requestBody = {
+                    model: this.model,
+                    messages: [
+                        {
+                            role: 'system',
+                            content: '你是一个策略游戏AI专家，擅长分析游戏局势并做出最优决策。你需要分析当前游戏状态，制定战略，并输出具体的操作指令。'
+                        },
+                        {
+                            role: 'user',
+                            content: prompt
+                        }
+                    ],
+                    temperature: options.temperature || 0.7,
+                    max_tokens: options.max_tokens || 2000,
+                    stream: false
+                };
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Ollama API 错误: ${response.status} ${response.statusText}`);
+                    }
+
+                    const data = await response.json();
+                    const content = data.choices[0].message.content;
+
+                    // 保存对话历史
+                    this.conversationHistory.push({
+                        role: 'user',
+                        content: prompt
+                    }, {
+                        role: 'assistant',
+                        content: content
+                    });
+
+                    return content;
+
+                } catch (error) {
+                    console.error('Ollama API 调用失败:', error);
+                    throw error;
+                }
+            }
+
+            async testConnection() {
+                try {
+                    const response = await fetch(`${this.baseURL}/api/tags`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('✅ Ollama 连接成功，可用模型:', data.models?.map(m => m.name));
+                        return true;
+                    }
+                    return false;
+                } catch (error) {
+                    console.error('❌ Ollama 连接失败:', error);
+                    return false;
+                }
+            }
+
+            clearHistory() {
+                this.conversationHistory = [];
+            }
+        }
+
+        // 本地大模型 AI 玩家
+        class LLMAIPlayer {
+            constructor(playerId, ollamaClient) {
+                this.playerId = playerId;
+                this.client = ollamaClient;
+                this.thinkingProcess = [];
+            }
+
+            async executeTurn(game, player) {
+                try {
+                    game.log('🤖 [DeepSeek AI] 启动深度推理引擎...');
+
+                    // 生成游戏状态描述
+                    const stateDescription = this.generateStateDescription(game, player);
+
+                    // 构建高级prompt
+                    const prompt = this.buildAdvancedPrompt(game, player, stateDescription);
+
+                    game.log('🧠 [DeepSeek AI] 正在分析局势...');
+
+                    // 调用 Ollama API
+                    const response = await this.client.chat(prompt, {
+                        temperature: 0.8,
+                        max_tokens: 2000
+                    });
+
+                    // 解析响应
+                    const decision = this.parseAIResponse(response);
+
+                    // 显示AI思考过程
+                    this.displayThinking(game, decision);
+
+                    // 执行决策
+                    await this.executeDecision(game, player, decision);
+
+                } catch (error) {
+                    console.error('大模型AI执行失败:', error);
+                    game.log('❌ [DeepSeek AI] 推理失败，降级到传统AI');
+
+                    // 降级到传统AI
+                    const fallbackAI = new AIPlayer(this.playerId, 'expert');
+                    fallbackAI.executeTurn(game, player);
+                }
+            }
+
+            generateStateDescription(game, player) {
+                const enemy = game.players[player.id === 1 ? 1 : 0];
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+                const enemySoldierKey = player.id === 1 ? 'p2' : 'p1';
+
+                // 统计士兵
+                let mySoldiers = 0;
+                let enemySoldiers = 0;
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        mySoldiers += game.map[r][c].soldiers[soldierKey];
+                        enemySoldiers += game.map[r][c].soldiers[enemySoldierKey];
+                    }
+                }
+
+                // 统计建筑类型
+                const myBuildings = this.categorizeBuildings(player.buildings);
+                const enemyBuildings = this.categorizeBuildings(enemy.buildings);
+
+                return {
+                    turn: game.turn,
+                    myResources: player.resources,
+                    enemyResources: enemy.resources,
+                    myBuildings,
+                    enemyBuildings,
+                    mySoldiers,
+                    enemySoldiers,
+                    mapSize: { rows: game.rows, cols: game.cols }
+                };
+            }
+
+            categorizeBuildings(buildings) {
+                const categories = {
+                    base: 0,
+                    economic: 0,
+                    military: 0,
+                    defensive: 0,
+                    special: 0
+                };
+
+                buildings.forEach(b => {
+                    switch (b.type) {
+                        case 'BASE':
+                            categories.base++;
+                            break;
+                        case 'WHEAT_FIELD':
+                        case 'LUMBER_MILL':
+                        case 'IRON_MINE':
+                        case 'SMELTER':
+                        case 'GOLD_MINE':
+                            categories.economic++;
+                            break;
+                        case 'BARRACKS':
+                        case 'CANNON':
+                            categories.military++;
+                            break;
+                        case 'WALL':
+                        case 'GATE':
+                            categories.defensive++;
+                            break;
+                        case 'HEALING_CORE':
+                        case 'MAGIC_CIRCLE':
+                            categories.special++;
+                            break;
+                    }
+                });
+
+                return categories;
+            }
+
+            buildAdvancedPrompt(game, player, state) {
+                return `# 策略游戏AI决策任务
+
+## 当前游戏状态
+
+**回合数:** ${state.turn}/100
+**玩家:** ${player.id === 1 ? '蓝方(上方)' : '红方(下方)'}
+
+### 我方状态
+- **资源:** 金币${state.myResources.gold} 木头${state.myResources.wood} 铁${state.myResources.iron} 粗铁${state.myResources.rawIron || 0} 麦子${state.myResources.wheat}
+- **建筑:** 基地${state.myBuildings.base} 经济${state.myBuildings.economic} 军事${state.myBuildings.military} 防御${state.myBuildings.defensive} 特殊${state.myBuildings.special}
+- **士兵数:** ${state.mySoldiers}
+
+### 敌方状态
+- **建筑:** 基地${state.enemyBuildings.base} 经济${state.enemyBuildings.economic} 军事${state.enemyBuildings.military} 防御${state.enemyBuildings.defensive} 特殊${state.enemyBuildings.special}
+- **士兵数:** ${state.enemySoldiers}
+
+## 可用建筑类型
+1. **经济建筑**
+   - 麦田 (🌾 成本:木5, 产出:麦5) - 食物基础
+   - 伐木场 (🪓 成本:木5, 消耗:麦2, 产出:木5) - 需要森林
+   - 铁矿 (⛏️ 成本:木10铁5, 消耗:麦5, 产出:粗铁5)
+   - 冶铁厂 (🔥 成本:木5铁5, 消耗:木1粗铁1麦5, 产出:铁1)
+   - 金矿 (💰 成本:铁15木10, 消耗:麦3, 产出:金5)
+
+2. **军事建筑**
+   - 兵营 (⚔️ 成本:木5铁10, 消耗:麦2) - 训练士兵
+   - 加农炮 (💣 成本:木25铁30金20, 消耗:麦3铁1) - 范围4自动攻击
+
+3. **防御建筑**
+   - 城墙 (🧱 成本:木10铁5, HP10) - 高防御
+   - 回血核心 (💚 成本:木20铁10金15, 消耗:麦2金1) - 范围3治疗
+
+4. **特殊建筑**
+   - 魔法阵 (✨ 成本:木15铁15金20, 消耗:麦3) - 范围2增益
+
+## 游戏阶段分析
+${this.analyzeGamePhase(game, state)}
+
+## 战略建议
+${this.getStrategicAdvice(game, state)}
+
+## 任务要求
+请基于以上信息，制定本回合的最优策略，并输出JSON格式的操作序列。
+
+**输出格式:**
+\`\`\`json
+{
+  "analysis": "简要分析当前局势（50字内）",
+  "strategy": "本回合采用的策略（rush/boom/defend/attack，并说明原因）",
+  "actions": [
+    {"type": "BUILD", "building": "建筑类型", "priority": 1-10},
+    {"type": "TRAIN", "count": 数量, "priority": 1-10},
+    {"type": "MOVE", "strategy": "进攻/防守", "priority": 1-10}
+  ],
+  "reasoning": "为什么这样做（30字内）"
+}
+\`\`\`
+
+注意：
+1. 优先级越高(10)越优先执行
+2. 建筑类型必须是上述可用类型之一
+3. 考虑资源限制和回合数
+4. 兼顾进攻和防守
+5. 只输出JSON，不要其他内容`;
+            }
+
+            analyzeGamePhase(game, state) {
+                const turn = state.turn;
+
+                if (turn < 15) {
+                    return `**早期阶段 (1-14回合)**
+- 重点：快速建立经济基础
+- 优先级：麦田 > 伐木场 > 兵营
+- 建议：至少3个麦田，2个伐木场，1-2个兵营`;
+                } else if (turn < 40) {
+                    return `**中期阶段 (15-39回合)**
+- 重点：军事扩张或经济爆发
+- 评估：敌方士兵${state.enemySoldiers}个，我方${state.mySoldiers}个
+- 建议：${state.mySoldiers > state.enemySoldiers ? '保持军事优势，适度进攻' : '加强防御，快速爆兵'}`;
+                } else if (turn < 70) {
+                    return `**后期阶段 (40-69回合)**
+- 重点：决战准备
+- 建议：大量士兵 + 加农炮组合
+- 目标：摧毁敌方基地${state.enemyBuildings.base}个`;
+                } else {
+                    return `**终局阶段 (70-100回合)**
+- 警告：接近回合限制！
+- 策略：全力总攻或防守得分
+- 当前建筑数：我方${state.myBuildings.base + state.myBuildings.economic + state.myBuildings.military}个 vs 敌方${state.enemyBuildings.base + state.enemyBuildings.economic + state.enemyBuildings.military}个`;
+                }
+            }
+
+            getStrategicAdvice(game, state) {
+                const militaryAdvantage = state.mySoldiers - state.enemySoldiers;
+                const economicAdvantage = (state.myResources.gold + state.myResources.iron * 2) -
+                                         (state.enemyResources.gold + state.enemyResources.iron * 2);
+
+                let advice = [];
+
+                if (militaryAdvantage > 10) {
+                    advice.push('✅ 军事优势明显，建议主动进攻');
+                } else if (militaryAdvantage < -10) {
+                    advice.push('⚠️ 军事劣势，优先防守和补充兵力');
+                } else {
+                    advice.push('⚖️ 军事平衡，可发展经济或试探进攻');
+                }
+
+                if (economicAdvantage > 50) {
+                    advice.push('💰 经济领先，可投资高级建筑');
+                } else if (economicAdvantage < -50) {
+                    advice.push('💸 经济落后，快速补充资源建筑');
+                }
+
+                if (state.myBuildings.base === 0) {
+                    advice.push('🚨 基地已失守！只能靠建筑数量获胜');
+                } else if (state.enemyBuildings.base === 0) {
+                    advice.push('🎯 敌方基地已毁，继续摧毁所有建筑');
+                }
+
+                return advice.join('\n');
+            }
+
+            parseAIResponse(response) {
+                try {
+                    // 尝试提取JSON
+                    const jsonMatch = response.match(/```json\s*([\s\S]*?)\s*```/) ||
+                                     response.match(/\{[\s\S]*\}/);
+
+                    if (jsonMatch) {
+                        const jsonStr = jsonMatch[1] || jsonMatch[0];
+                        const decision = JSON.parse(jsonStr);
+                        return decision;
+                    }
+
+                    // 如果没有JSON，返回默认决策
+                    return {
+                        analysis: '无法解析AI响应',
+                        strategy: 'boom',
+                        actions: [
+                            { type: 'BUILD', building: 'WHEAT_FIELD', priority: 8 }
+                        ],
+                        reasoning: '降级到基础策略'
+                    };
+
+                } catch (error) {
+                    console.error('解析AI响应失败:', error);
+                    return {
+                        analysis: '解析错误',
+                        strategy: 'boom',
+                        actions: [],
+                        reasoning: '解析失败'
+                    };
+                }
+            }
+
+            displayThinking(game, decision) {
+                game.log(`\n🧠 [DeepSeek AI] 深度分析:`);
+                game.log(`📊 局势: ${decision.analysis}`);
+                game.log(`🎯 策略: ${decision.strategy}`);
+                game.log(`💭 原因: ${decision.reasoning}`);
+                game.log(`\n📋 操作计划:`);
+
+                // 按优先级排序
+                const sortedActions = decision.actions.sort((a, b) => (b.priority || 0) - (a.priority || 0));
+
+                sortedActions.forEach((action, index) => {
+                    const priority = action.priority || 5;
+                    const emoji = priority >= 8 ? '🔥' : priority >= 6 ? '⭐' : '📌';
+                    game.log(`  ${emoji} ${index + 1}. ${this.describeAction(action)}`);
+                });
+            }
+
+            describeAction(action) {
+                switch (action.type) {
+                    case 'BUILD':
+                        return `建造${BUILDINGS[action.building]?.name || action.building}`;
+                    case 'TRAIN':
+                        return `训练${action.count}个士兵`;
+                    case 'MOVE':
+                        return `士兵${action.strategy}`;
+                    default:
+                        return JSON.stringify(action);
+                }
+            }
+
+            async executeDecision(game, player, decision) {
+                const actions = decision.actions.sort((a, b) => (b.priority || 0) - (a.priority || 0));
+
+                for (let action of actions) {
+                    await this.executeAction(game, player, action);
+                    await this.sleep(300); // 延迟让玩家看清操作
+                }
+            }
+
+            async executeAction(game, player, action) {
+                switch (action.type) {
+                    case 'BUILD':
+                        this.tryBuild(game, player, action.building);
+                        break;
+
+                    case 'TRAIN':
+                        this.produceSoldiers(game, player, action.count || 1);
+                        break;
+
+                    case 'MOVE':
+                        // 移动逻辑由玩家手动控制，AI只能建议
+                        game.log(`💡 [DeepSeek AI] 建议: ${action.strategy}`);
+                        break;
+                }
+            }
+
+            tryBuild(game, player, buildingType) {
+                const startRow = this.playerId === 1 ? 0 : Math.floor(game.rows / 2);
+                const endRow = this.playerId === 1 ? Math.floor(game.rows / 2) : game.rows;
+
+                // 优先在靠近中线的位置建造
+                for (let r = startRow; r < endRow; r++) {
+                    for (let c = 1; c < game.cols - 1; c++) {
+                        const cell = game.map[r][c];
+                        if (!cell.building && cell.terrain !== 'river') {
+                            // 检查地形需求
+                            if (buildingType === 'LUMBER_MILL' && cell.terrain !== 'forest') continue;
+
+                            if (game.placeBuilding(this.playerId, buildingType, r, c)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+
+            produceSoldiers(game, player, count) {
+                let produced = 0;
+                const soldierKey = this.playerId === 1 ? 'p1' : 'p2';
+
+                for (let i = 0; i < count; i++) {
+                    if ((player.resources.iron || 0) < 1) break;
+
+                    let placed = false;
+                    for (let building of player.buildings) {
+                        if (building.type === 'BARRACKS') {
+                            const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                            for (let [dr, dc] of directions) {
+                                const nr = building.row + dr;
+                                const nc = building.col + dc;
+                                if (nr >= 0 && nr < game.rows && nc >= 0 && nc < game.cols) {
+                                    const cell = game.map[nr][nc];
+                                    if (cell.soldiers[soldierKey] < 5) {
+                                        cell.soldiers[soldierKey]++;
+                                        player.resources.iron -= 1;
+                                        produced++;
+                                        placed = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (placed) break;
+                        }
+                    }
+                    if (!placed) break;
+                }
+
+                if (produced > 0) {
+                    game.log(`🤖 [DeepSeek AI]: 训练了${produced}个士兵`);
+                    voiceManager.announceTrain(this.playerId, produced);
+                }
+
+                return produced;
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // 多难度AI玩家类
+        class AIPlayer {
+            constructor(playerId, difficulty) {
+                this.playerId = playerId;
+                this.difficulty = difficulty;
+            }
+
+            executeTurn(game, player) {
+                switch (this.difficulty) {
+                    case 'easy':
+                        this.easyStrategy(game, player);
+                        break;
+                    case 'medium':
+                        this.mediumStrategy(game, player);
+                        break;
+                    case 'hard':
+                        this.hardStrategy(game, player);
+                        break;
+                    case 'expert':
+                        this.expertStrategy(game, player);
+                        break;
+                }
+            }
+
+            // 简单难度: 随机行动
+            easyStrategy(game, player) {
+                game.log(`🤖 [简单AI] 玩家2: 随机决策...`);
+
+                const buildings = this.getBuildingsCount(player);
+                let actionsThisTurn = 0;
+                const maxActions = 2;
+
+                // 随机建造建筑
+                if (Math.random() < 0.5 && actionsThisTurn < maxActions) {
+                    const buildingTypes = ['WHEAT_FIELD', 'LUMBER_MILL', 'IRON_MINE', 'BARRACKS', 'WALL'];
+                    const randomType = buildingTypes[Math.floor(Math.random() * buildingTypes.length)];
+
+                    if (this.tryBuild(game, player, randomType)) {
+                        game.log(`🤖 [简单AI]: 随机建造${BUILDINGS[randomType].name}`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 随机训练士兵
+                if (buildings.barracks > 0 && player.resources.iron >= 1 && Math.random() < 0.6 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, 1);
+                    if (produced > 0) {
+                        game.log(`🤖 [简单AI]: 训练${produced}个士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                if (actionsThisTurn === 0) {
+                    game.log(`🤖 [简单AI]: 本回合休息`);
+                }
+            }
+
+            // 中等难度: 启发式决策
+            mediumStrategy(game, player) {
+                game.log(`🤖 [中等AI] 玩家2: 启发式决策...`);
+
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                // 优先保证粮食
+                if (buildings.wheat < 3 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                        game.log(`🤖 [中等AI]: 建造麦田`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 建造兵营
+                if (buildings.barracks < 2 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'BARRACKS')) {
+                        game.log(`🤖 [中等AI]: 建造兵营`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 建造伐木场
+                if (buildings.lumber < 2 && actionsThisTurn < maxActions) {
+                    if (this.tryBuild(game, player, 'LUMBER_MILL', true)) {
+                        game.log(`🤖 [中等AI]: 建造伐木场`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                // 训练士兵
+                if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(2, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 [中等AI]: 训练${produced}个士兵`);
+                        actionsThisTurn++;
+                    }
+                }
+
+                if (actionsThisTurn === 0) {
+                    game.log(`🤖 [中等AI]: 积累资源中...`);
+                }
+            }
+
+            // 困难难度: 高级评估
+            hardStrategy(game, player) {
+                game.log(`🤖 [困难AI] 玩家2: 高级评估决策...`);
+
+                // 评估局势
+                const situation = this.evaluateSituation(game, player);
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                let actionsThisTurn = 0;
+                const maxActions = 3;
+
+                game.log(`📊 [困难AI] 局势: 军事力量=${situation.myMilitary.toFixed(0)}, 经济=${situation.myEconomy.toFixed(0)}, 威胁=${situation.threatLevel.toFixed(2)}`);
+
+                // 根据威胁程度决策
+                if (situation.threatLevel > 0.5) {
+                    // 高威胁: 防御
+                    game.log(`⚠️ [困难AI]: 检测到威胁,启动防御`);
+
+                    if (buildings.walls < 2 && resources.wood >= 10 && resources.iron >= 5 && actionsThisTurn < maxActions) {
+                        if (this.tryBuild(game, player, 'WALL')) {
+                            game.log(`🤖 [困难AI]: 建造城墙防御`);
+                            actionsThisTurn++;
+                        }
+                    }
+
+                    if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                        const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                        if (produced > 0) {
+                            game.log(`🤖 [困难AI]: 紧急训练${produced}个士兵`);
+                            actionsThisTurn++;
+                        }
+                    }
+                } else {
+                    // 低威胁: 发展
+                    if (game.turn < 20) {
+                        // 早期: 经济建设
+                        if (buildings.wheat < 4 && actionsThisTurn < maxActions) {
+                            if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                                game.log(`🤖 [困难AI]: 发展粮食经济`);
+                                actionsThisTurn++;
+                            }
+                        }
+
+                        if (buildings.lumber < 3 && actionsThisTurn < maxActions) {
+                            if (this.tryBuild(game, player, 'LUMBER_MILL', true)) {
+                                game.log(`🤖 [困难AI]: 发展木材产业`);
+                                actionsThisTurn++;
+                            }
+                        }
+
+                        if (buildings.barracks < 2 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                            if (this.tryBuild(game, player, 'BARRACKS')) {
+                                game.log(`🤖 [困难AI]: 建造兵营`);
+                                actionsThisTurn++;
+                            }
+                        }
+                    } else {
+                        // 中后期: 军事扩张
+                        if (buildings.barracks < 3 && resources.wood >= 5 && resources.iron >= 10 && actionsThisTurn < maxActions) {
+                            if (this.tryBuild(game, player, 'BARRACKS')) {
+                                game.log(`🤖 [困难AI]: 扩建兵营`);
+                                actionsThisTurn++;
+                            }
+                        }
+
+                        if (buildings.cannon < 2 && resources.wood >= 25 && resources.iron >= 30 && resources.gold >= 20 && actionsThisTurn < maxActions) {
+                            if (this.tryBuild(game, player, 'CANNON')) {
+                                game.log(`🤖 [困难AI]: 建造加农炮`);
+                                actionsThisTurn++;
+                            }
+                        }
+
+                        if (buildings.barracks > 0 && resources.iron >= 2 && actionsThisTurn < maxActions) {
+                            const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                            if (produced > 0) {
+                                game.log(`🤖 [困难AI]: 大量训练${produced}个士兵`);
+                                actionsThisTurn++;
+                            }
+                        }
+                    }
+                }
+
+                if (actionsThisTurn === 0) {
+                    game.log(`🤖 [困难AI]: 战略等待...`);
+                }
+            }
+
+            // 专家难度: 深度搜索与蒙特卡洛
+            expertStrategy(game, player) {
+                game.log(`🤖 [专家AI] 玩家2: 深度搜索决策...`);
+
+                // 详细评估
+                const situation = this.evaluateSituation(game, player);
+                const buildings = this.getBuildingsCount(player);
+                const resources = player.resources;
+                const enemy = game.players[0]; // 玩家1
+                const enemyBuildings = this.getBuildingsCount(enemy);
+
+                game.log(`🧠 [专家AI] 深度分析: 我方军力=${situation.myMilitary.toFixed(0)}, 敌方军力=${situation.enemyMilitary.toFixed(0)}, 军事优势=${situation.militaryAdvantage.toFixed(1)}`);
+
+                let actionsThisTurn = 0;
+                const maxActions = 4; // 专家级别可以执行更多操作
+
+                // 动态策略选择
+                const gamePhase = this.determineGamePhase(game, situation);
+                const bestStrategy = this.selectBestStrategy(game, player, situation, gamePhase);
+
+                game.log(`🎯 [专家AI] 阶段=${gamePhase}, 策略=${bestStrategy}`);
+
+                switch (bestStrategy) {
+                    case 'rush':
+                        // 快攻策略
+                        actionsThisTurn = this.executeRushStrategy(game, player, buildings, resources, maxActions);
+                        break;
+
+                    case 'boom':
+                        // 爆经济策略
+                        actionsThisTurn = this.executeBoomStrategy(game, player, buildings, resources, maxActions);
+                        break;
+
+                    case 'defend':
+                        // 防守反击策略
+                        actionsThisTurn = this.executeDefendStrategy(game, player, buildings, resources, maxActions);
+                        break;
+
+                    case 'all-in':
+                        // 全力进攻策略
+                        actionsThisTurn = this.executeAllInStrategy(game, player, buildings, resources, maxActions);
+                        break;
+                }
+
+                if (actionsThisTurn === 0) {
+                    game.log(`🤖 [专家AI]: 完美等待时机...`);
+                }
+            }
+
+            // 专家AI: 策略选择器
+            selectBestStrategy(game, player, situation, phase) {
+                const militaryAdvantage = situation.militaryAdvantage;
+                const threatLevel = situation.threatLevel;
+                const economicAdvantage = situation.economicAdvantage;
+
+                // 高威胁: 防守
+                if (threatLevel > 0.6) {
+                    return 'defend';
+                }
+
+                // 后期且军事优势: 全力进攻
+                if (phase === 'late' && militaryAdvantage > 10) {
+                    return 'all-in';
+                }
+
+                // 早期且经济劣势: 快攻
+                if (phase === 'early' && economicAdvantage < -20) {
+                    return 'rush';
+                }
+
+                // 经济优势: 爆经济
+                if (economicAdvantage > 30) {
+                    return 'boom';
+                }
+
+                // 默认: 平衡发展 (boom)
+                return 'boom';
+            }
+
+            // 快攻策略
+            executeRushStrategy(game, player, buildings, resources, maxActions) {
+                game.log(`⚡ [专家AI] 执行快攻策略!`);
+                let actions = 0;
+
+                // 最低限度经济
+                if (buildings.wheat < 2 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                        game.log(`🤖 快攻: 建造麦田`);
+                        actions++;
+                    }
+                }
+
+                // 快速兵营
+                if (buildings.barracks < 2 && resources.wood >= 5 && resources.iron >= 10 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'BARRACKS')) {
+                        game.log(`🤖 快攻: 快速建造兵营`);
+                        actions++;
+                    }
+                }
+
+                // 疯狂爆兵
+                if (buildings.barracks > 0 && resources.iron >= 1 && actions < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(4, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 快攻: 疯狂训练${produced}个士兵`);
+                        actions++;
+                    }
+                }
+
+                return actions;
+            }
+
+            // 爆经济策略
+            executeBoomStrategy(game, player, buildings, resources, maxActions) {
+                game.log(`💰 [专家AI] 执行经济爆发策略!`);
+                let actions = 0;
+
+                // 大量麦田
+                if (buildings.wheat < 5 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'WHEAT_FIELD')) {
+                        game.log(`🤖 经济: 扩建麦田`);
+                        actions++;
+                    }
+                }
+
+                // 伐木场
+                if (buildings.lumber < 3 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'LUMBER_MILL', true)) {
+                        game.log(`🤖 经济: 建造伐木场`);
+                        actions++;
+                    }
+                }
+
+                // 铁矿产业链
+                if (buildings.ironMine < 3 && resources.wood >= 10 && resources.iron >= 5 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'IRON_MINE')) {
+                        game.log(`🤖 经济: 建造铁矿`);
+                        actions++;
+                    }
+                }
+
+                if (buildings.smelter < 2 && resources.rawIron >= 1 && resources.wood >= 5 && resources.iron >= 5 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'SMELTER')) {
+                        game.log(`🤖 经济: 建造冶铁厂`);
+                        actions++;
+                    }
+                }
+
+                // 金矿
+                if (buildings.gold < 2 && resources.iron >= 15 && resources.wood >= 10 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'GOLD_MINE')) {
+                        game.log(`🤖 经济: 建造金矿`);
+                        actions++;
+                    }
+                }
+
+                return actions;
+            }
+
+            // 防守反击策略
+            executeDefendStrategy(game, player, buildings, resources, maxActions) {
+                game.log(`🛡️ [专家AI] 执行防守反击策略!`);
+                let actions = 0;
+
+                // 城墙
+                if (buildings.walls < 3 && resources.wood >= 10 && resources.iron >= 5 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'WALL')) {
+                        game.log(`🤖 防守: 建造城墙`);
+                        actions++;
+                    }
+                }
+
+                // 回血核心
+                if (buildings.healing < 1 && resources.wood >= 20 && resources.iron >= 10 && resources.gold >= 15 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'HEALING_CORE')) {
+                        game.log(`🤖 防守: 建造回血核心`);
+                        actions++;
+                    }
+                }
+
+                // 防御士兵
+                if (buildings.barracks > 0 && resources.iron >= 2 && actions < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(3, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 防守: 训练${produced}个防御士兵`);
+                        actions++;
+                    }
+                }
+
+                // 加农炮
+                if (buildings.cannon < 2 && resources.wood >= 25 && resources.iron >= 30 && resources.gold >= 20 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'CANNON')) {
+                        game.log(`🤖 防守: 建造加农炮反击`);
+                        actions++;
+                    }
+                }
+
+                return actions;
+            }
+
+            // 全力进攻策略
+            executeAllInStrategy(game, player, buildings, resources, maxActions) {
+                game.log(`🔥 [专家AI] 执行总攻策略!`);
+                let actions = 0;
+
+                // 疯狂爆兵
+                if (buildings.barracks > 0 && resources.iron >= 1 && actions < maxActions) {
+                    const produced = this.produceSoldiers(game, player, Math.min(5, resources.iron));
+                    if (produced > 0) {
+                        game.log(`🤖 总攻: 全力训练${produced}个士兵`);
+                        actions++;
+                    }
+                }
+
+                // 大量加农炮
+                if (buildings.cannon < 4 && resources.wood >= 25 && resources.iron >= 30 && resources.gold >= 20 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'CANNON')) {
+                        game.log(`🤖 总攻: 火力覆盖 - 建造加农炮`);
+                        actions++;
+                    }
+                }
+
+                // 额外兵营
+                if (buildings.barracks < 4 && resources.wood >= 5 && resources.iron >= 10 && actions < maxActions) {
+                    if (this.tryBuild(game, player, 'BARRACKS')) {
+                        game.log(`🤖 总攻: 扩建兵营`);
+                        actions++;
+                    }
+                }
+
+                return actions;
+            }
+
+            // 评估局势
+            evaluateSituation(game, player) {
+                const enemy = game.players[player.id === 1 ? 1 : 0];
+
+                const myMilitary = this.calculateMilitaryPower(game, player);
+                const enemyMilitary = this.calculateMilitaryPower(game, enemy);
+
+                const myEconomy = this.calculateEconomicPower(player);
+                const enemyEconomy = this.calculateEconomicPower(enemy);
+
+                const threatLevel = this.calculateThreatLevel(game, player);
+
+                return {
+                    militaryAdvantage: myMilitary - enemyMilitary,
+                    economicAdvantage: myEconomy - enemyEconomy,
+                    threatLevel: threatLevel,
+                    myMilitary: myMilitary,
+                    enemyMilitary: enemyMilitary,
+                    myEconomy: myEconomy,
+                    enemyEconomy: enemyEconomy
+                };
+            }
+
+            calculateMilitaryPower(game, player) {
+                let power = 0;
+                const soldierKey = player.id === 1 ? 'p1' : 'p2';
+
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        power += game.map[r][c].soldiers[soldierKey] * 5;
+                    }
+                }
+
+                power += player.buildings.filter(b => b.type === 'BARRACKS').length * 10;
+                power += player.buildings.filter(b => b.type === 'CANNON').length * 15;
+                power += player.buildings.filter(b => b.type === 'WALL').length * 5;
+
+                return power;
+            }
+
+            calculateEconomicPower(player) {
+                let power = 0;
+                power += (player.resources.gold || 0) * 2;
+                power += (player.resources.wood || 0) * 0.5;
+                power += (player.resources.iron || 0) * 1.5;
+                power += (player.resources.wheat || 0) * 0.3;
+                power += player.buildings.filter(b => b.type === 'GOLD_MINE').length * 20;
+                power += player.buildings.filter(b => b.type === 'WHEAT_FIELD').length * 5;
+                power += player.buildings.filter(b => b.type === 'LUMBER_MILL').length * 10;
+                return power;
+            }
+
+            calculateThreatLevel(game, player) {
+                const enemyId = player.id === 1 ? 2 : 1;
+                const enemySoldierKey = player.id === 1 ? 'p2' : 'p1';
+                const myBases = player.buildings.filter(b => b.type === 'BASE');
+
+                if (myBases.length === 0) return 1.0;
+
+                let minDistance = Infinity;
+                let enemySoldierCount = 0;
+
+                for (let r = 0; r < game.rows; r++) {
+                    for (let c = 0; c < game.cols; c++) {
+                        if (game.map[r][c].soldiers[enemySoldierKey] > 0) {
+                            enemySoldierCount += game.map[r][c].soldiers[enemySoldierKey];
+
+                            myBases.forEach(base => {
+                                const dist = Math.abs(base.row - r) + Math.abs(base.col - c);
+                                minDistance = Math.min(minDistance, dist);
+                            });
+                        }
+                    }
+                }
+
+                if (minDistance === Infinity) return 0;
+
+                return Math.min(1.0, enemySoldierCount / Math.max(1, minDistance));
+            }
+
+            determineGamePhase(game, situation) {
+                if (game.turn < 15) return 'early';
+                if (game.turn < 40) return 'mid';
+                return 'late';
+            }
+
+            getBuildingsCount(player) {
+                return {
+                    wheat: player.buildings.filter(b => b.type === 'WHEAT_FIELD').length,
+                    lumber: player.buildings.filter(b => b.type === 'LUMBER_MILL').length,
+                    ironMine: player.buildings.filter(b => b.type === 'IRON_MINE').length,
+                    smelter: player.buildings.filter(b => b.type === 'SMELTER').length,
+                    gold: player.buildings.filter(b => b.type === 'GOLD_MINE').length,
+                    barracks: player.buildings.filter(b => b.type === 'BARRACKS').length,
+                    cannon: player.buildings.filter(b => b.type === 'CANNON').length,
+                    healing: player.buildings.filter(b => b.type === 'HEALING_CORE').length,
+                    walls: player.buildings.filter(b => b.type === 'WALL').length
+                };
+            }
+
+            tryBuild(game, player, buildingType, needForest = false) {
+                const startRow = this.playerId === 1 ? 0 : Math.floor(CONFIG.ROWS / 2);
+                const endRow = this.playerId === 1 ? Math.floor(CONFIG.ROWS / 2) : CONFIG.ROWS;
+
+                for (let r = startRow; r < endRow; r++) {
+                    for (let c = 1; c < CONFIG.COLS - 1; c++) {
+                        const cell = game.map[r][c];
+                        if (!cell.building && cell.terrain !== 'river') {
+                            if (needForest && cell.terrain !== 'forest') continue;
+                            if (BUILDINGS[buildingType].requireTerrain && cell.terrain !== BUILDINGS[buildingType].requireTerrain) continue;
+
+                            if (game.placeBuilding(this.playerId, buildingType, r, c)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+
+            produceSoldiers(game, player, count) {
+                let produced = 0;
+                const soldierKey = this.playerId === 1 ? 'p1' : 'p2';
+
+                for (let i = 0; i < count; i++) {
+                    if ((player.resources.iron || 0) < 1) break;
+
+                    let placed = false;
+                    for (let building of player.buildings) {
+                        if (building.type === 'BARRACKS') {
+                            const directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                            for (let [dr, dc] of directions) {
+                                const nr = building.row + dr;
+                                const nc = building.col + dc;
+                                if (nr >= 0 && nr < game.rows && nc >= 0 && nc < game.cols) {
+                                    const cell = game.map[nr][nc];
+                                    if (cell.soldiers[soldierKey] < 5) {
+                                        cell.soldiers[soldierKey]++;
+                                        player.resources.iron -= 1;
+                                        produced++;
+                                        placed = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (placed) break;
+                        }
+                    }
+                    if (!placed) break;
+                }
+
+                if (produced > 0) {
+                    voiceManager.announceTrain(this.playerId, produced);
+                }
+
+                return produced;
+            }
+        }
+
+        // 初始化游戏
+        const game = new Game();
+        game.initMap();
+        game.render();
+    </script>
+</body>
+</html>
